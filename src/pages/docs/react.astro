@@ -1,0 +1,135 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+
+const install = `bun add @animate-ui/react motion`;
+const usage = `import { Dialog } from 'radix-ui';
+import { Dialog } from '@animate-ui/react/primitives/radix-ui';`;
+const provider = `import { AnimateUIProvider } from '@animate-ui/react/provider';
+
+<AnimateUIProvider tempo={1.2} checkAnimation="pop">
+  {children}
+</AnimateUIProvider>;`;
+const own = `import { motion } from 'motion/react';
+import { spring, useTempoTransition } from '@animate-ui/react/utils/motion';
+
+function Badge() {
+  const transition = useTempoTransition(spring.pop);
+  return (
+    <motion.span
+      initial={{ scale: 0.7, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={transition}
+    />
+  );
+}`;
+---
+
+<DocsLayout
+  title="@animate-ui/react"
+  description="@animate-ui/react 的导出结构、peer 依赖、Provider 与自定义动效。"
+  path="/docs/react"
+  group="开始"
+>
+  <div class="doc-prose">
+    <p>
+      <code>@animate-ui/react</code> 提供 Radix UI、Base UI 与 React Aria 的每一个原语，API
+      与对应库完全一致，内部换成 Motion。换 import，组件就动起来：部件、props、data 属性与无障碍行为仍然是那个库的。
+    </p>
+
+    <h2 id="install">安装</h2>
+    <CodeBlock code={install} lang="bash" label="终端" />
+    <p>它使用你项目已经依赖的那套原语库，其余都是可选的 peer 依赖，用哪个装哪个。</p>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>包</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>motion</td><td>全部组件</td></tr>
+          <tr><td>react / react-dom</td><td>全部组件（React 19）</td></tr>
+          <tr><td>radix-ui</td><td>primitives/radix-ui</td></tr>
+          <tr><td>@base-ui/react</td><td>primitives/base-ui</td></tr>
+          <tr><td>react-aria-components</td><td>primitives/react-aria</td></tr>
+          <tr><td>input-otp</td><td>primitives/input-otp</td></tr>
+          <tr><td>@shadcn/react</td><td>primitives/questionnaire</td></tr>
+          <tr><td>@floating-ui/react</td><td>primitives/tooltip（Animate UI 自有）</td></tr>
+          <tr><td>shiki</td><td>primitives/code-block</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="usage">用法</h2>
+    <p>只改 import 来源，别的都不动：</p>
+    <CodeBlock code={usage} lang="tsx" label="dialog.tsx" />
+    <p>import 路径与库本身一一对应：</p>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>库</th><th>伞形入口</th><th>单个原语</th></tr></thead>
+        <tbody>
+          <tr><td>Radix UI</td><td>@animate-ui/react/primitives/radix-ui</td><td>@animate-ui/react/primitives/radix-ui/&lt;primitive&gt;</td></tr>
+          <tr><td>Base UI</td><td>@animate-ui/react/primitives/base-ui</td><td>@animate-ui/react/primitives/base-ui/&lt;primitive&gt;</td></tr>
+          <tr><td>React Aria</td><td>@animate-ui/react/primitives/react-aria</td><td>@animate-ui/react/primitives/react-aria/&lt;primitive&gt;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Preview Link Card 不在伞形入口里，只能从
+      <code>@animate-ui/react/primitives/&lt;library&gt;/preview-link-card</code> 引入。伞形入口会重新导出库中其余内容（<code>Slot</code>、<code>Label</code>、<code>Field</code>…），所以混合 import 仍然可用。
+    </p>
+
+    <h2 id="entries">入口</h2>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>import</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>primitives/radix-ui</td><td>Radix UI 原语，带动效</td></tr>
+          <tr><td>primitives/base-ui</td><td>Base UI 原语，带动效</td></tr>
+          <tr><td>primitives/react-aria</td><td>React Aria 组件，带动效</td></tr>
+          <tr><td>primitives/&lt;name&gt;</td><td>Animate UI 自有组件、按钮、文字与效果（tabs、texts/typing…）</td></tr>
+          <tr><td>icons</td><td>动画图标核心：AnimateIcon、IconWrapper</td></tr>
+          <tr><td>provider</td><td>AnimateUIProvider</td></tr>
+          <tr><td>utils/motion</td><td>动效 token 与减少动效辅助函数</td></tr>
+          <tr><td>utils/&lt;name&gt;</td><td>共享 hook：use-page-visible、use-is-in-view、use-controlled-state…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>每个入口都是独立模块，只会打包你实际 import 的内容。</p>
+
+    <h2 id="customize">自定义</h2>
+    <h3>节奏与勾选</h3>
+    <p><code>AnimateUIProvider</code> 是可选的，不包时使用默认值。</p>
+    <CodeBlock code={provider} lang="tsx" label="App.tsx" />
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>tempo</td><td>number</td><td>1</td><td>乘到每个时长与弹簧上，0.8 更利落，1.2 更从容。</td></tr>
+          <tr><td>checkAnimation</td><td>'draw' | 'pop'</td><td>'draw'</td><td>勾选是画出来还是弹出来。</td></tr>
+          <tr><td>reducedMotion</td><td>'user' | 'never' | 'always'</td><td>'user'</td><td>跟随系统、永不禁用、或始终减少。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Provider 可以嵌套：最近的一层决定它设置的项，其余继承外层。</p>
+
+    <h3>单个动画</h3>
+    <p>
+      带动效的部件接受 <code>transition</code> 与 <code>exitTransition</code> 两个可选属性（Motion 的 transition），用来单独改时长与曲线：
+    </p>
+    <CodeBlock
+      code={`<Dialog.Content transition={{ type: 'spring', stiffness: 300, damping: 30 }} />`}
+      lang="tsx"
+      label="dialog.tsx"
+    />
+
+    <h3>你自己的组件</h3>
+    <p>每个原语使用的 token 都导出了，可以用同样的方式给你自己的组件接上动效：</p>
+    <CodeBlock code={own} lang="tsx" label="badge.tsx" />
+    <p><code>useTempoTransition</code> 会应用 Provider 的 tempo，让自定义动效与整站节奏一致。</p>
+
+    <h2 id="a11y">无障碍</h2>
+    <p>
+      减少动效、键盘操作与焦点管理都不需要额外配置。详见<a href="/docs/accessibility">无障碍</a>。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">对应官方文档 2026-10-18 版本。</p>
+  </div>
+</DocsLayout>

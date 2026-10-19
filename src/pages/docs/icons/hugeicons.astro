@@ -1,0 +1,41 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import IconIndex from '@/components/IconIndex';
+import icons from '@/data/icons.json';
+---
+
+<DocsLayout
+  title="Hugeicons"
+  description="Hugeicons 免费图标的动画版本：先预览动画，再按需添加。"
+  path="/docs/icons/hugeicons"
+  group="图标"
+>
+  <div class="doc-prose">
+    <p>
+      共 {icons.hugeicons.length} 个 Hugeicons 图标，取自免费集（圆角描边、描边宽度 2）。每个图标是项目里的一个文件，核心来自
+      <code>@animate-ui/react/icons</code>。
+    </p>
+
+    <h2 id="install">安装</h2>
+    <p>逐个添加，这里以 Notification 01 为例：</p>
+    <CodeBlock code="bunx shadcn@latest add @animate-ui/icons-hugeicons-notification-01" lang="bash" label="终端" />
+
+    <h2 id="usage">用法</h2>
+    <CodeBlock
+      code={`import { Notification01 } from '@/components/animate-ui/icons/hugeicons/notification-01';
+
+<Notification01 animateOnHover />;`}
+      lang="tsx"
+      label="notification-01.tsx"
+    />
+    <p>
+      每个图标也会以 Hugeicons 自己的名字导出（<code>Notification01Icon</code>）。触发器、动画、计时与全部属性在各图标库之间完全一致，见
+      <a href="/docs/icons/get-started">开始使用</a>。
+    </p>
+
+    <h2 id="catalog">全部图标</h2>
+    <p>搜索名称，点击复制安装命令。</p>
+    <IconIndex client:load names={icons.hugeicons} prefix="icons-hugeicons" library="Hugeicons" />
+  </div>
+</DocsLayout>

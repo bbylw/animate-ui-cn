@@ -1,0 +1,102 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import PropsTable from '@/components/PropsTable.astro';
+
+const props = [
+  { name: 'size', type: 'number', default: '28' },
+  { name: 'animation', type: "'default' | 'path' | 'path-loop' | string", default: "'default'" },
+  { name: 'animate', type: 'boolean | string', default: 'false' },
+  { name: 'animateOnHover', type: 'boolean | string', default: 'false' },
+  { name: 'animateOnTap', type: 'boolean | string', default: 'false' },
+  { name: 'animateOnView', type: 'boolean | string', default: 'false' },
+  { name: 'animateOnViewMargin', type: 'string', default: "'0px'" },
+  { name: 'animateOnViewOnce', type: 'boolean', default: 'true' },
+  { name: 'speed', type: 'number', default: '1' },
+  { name: 'delay', type: 'number', default: '0' },
+  { name: 'loop', type: 'boolean', default: 'false' },
+  { name: 'loopDelay', type: 'number', default: '0' },
+  { name: 'persistOnAnimateEnd', type: 'boolean', default: 'false' },
+  { name: 'initialOnAnimateEnd', type: 'boolean', default: 'false' },
+  { name: 'completeOnStop', type: 'boolean', default: 'false' },
+];
+---
+
+<DocsLayout
+  title="开始使用"
+  description="无论用哪个图标库，动画图标的工作方式都一样：每个图标是项目里的一个文件，由 @animate-ui/react/icons 的一个小核心驱动。"
+  path="/docs/icons/get-started"
+  group="图标"
+>
+  <div class="doc-prose">
+    <h2 id="install">安装</h2>
+    <p>
+      从图标库页面逐个添加（<a href="/docs/icons/lucide-icons">Lucide</a> 或
+      <a href="/docs/icons/hugeicons">Hugeicons</a>），这里以 Lucide 的 Bell 为例。每个图标都是项目里的一个文件；驱动它们的核心来自
+      <code>@animate-ui/react/icons</code>，第一次添加图标时由 CLI 一并安装。
+    </p>
+    <CodeBlock code="bunx shadcn@latest add @animate-ui/icons-lucide-bell" lang="bash" label="终端" />
+
+    <h2 id="usage">用法</h2>
+    <p>图标可以自己触发：</p>
+    <CodeBlock
+      code={`import { Bell } from '@/components/animate-ui/icons/bell';
+
+<Bell animateOnHover />;`}
+      lang="tsx"
+      label="bell.tsx"
+    />
+    <p>也可以让父级决定，这样悬停整个按钮时图标才动：</p>
+    <CodeBlock
+      code={`import { AnimateIcon } from '@animate-ui/react/icons';
+
+<AnimateIcon animateOnHover asChild>
+  <button>
+    <Bell /> Notifications
+  </button>
+</AnimateIcon>;`}
+      lang="tsx"
+      label="button.tsx"
+    />
+    <p><code>AnimateIcon</code> 内部的图标继承它的属性，也可以逐个覆盖。</p>
+
+    <h3>触发器</h3>
+    <ul>
+      <li><code>animate</code>：为 true 时持续播放，或播放指定的动画名。</li>
+      <li><code>animateOnHover</code>：指针悬停时播放，离开后回到静止。触摸不会触发（手指无法“离开”），需要触摸时加上 <code>animateOnTap</code>。</li>
+      <li><code>animateOnTap</code>：按住时播放，松开或指针离开后回到静止；加 <code>completeOnStop</code> 则总是播完。</li>
+      <li><code>animateOnView</code>：滚动进入视口时播放（<code>animateOnViewMargin</code>、<code>animateOnViewOnce</code>）。</li>
+    </ul>
+
+    <h3>动画</h3>
+    <p>
+      每个图标都有一个 <code>default</code> 动画，通常还有几个具名动画，外加 <code>path</code>（描边自绘）与
+      <code>path-loop</code>。用 <code>animation</code> 选择，各图标库页面会列出每个图标可用的动画。自绘描边的图标会自己往页面里加一条很小的 CSS
+      规则，让路径静止时是实心的，不需要 Tailwind 配置。
+    </p>
+    <CodeBlock code={`<ArrowRight animateOnHover animation="pointing" />`} lang="tsx" label="arrow.tsx" />
+
+    <h3>计时</h3>
+    <ul>
+      <li><code>speed</code>：播放速率，<code>2</code> 是两倍速。默认 <code>1</code> 时按作者设定的节奏播放，并跟随 <code>AnimateUIProvider</code> 的 tempo。</li>
+      <li><code>delay</code>：动画开始前的毫秒数。</li>
+      <li><code>loop</code>、<code>loopDelay</code>：循环播放，以及每次之间的停顿。离开屏幕时，循环会在当前一轮结束后等待图标回到视口。</li>
+    </ul>
+
+    <h3>持久化</h3>
+    <ul>
+      <li><code>persistOnAnimateEnd</code>：结束后停留在动画最终状态。</li>
+      <li><code>initialOnAnimateEnd</code>：结束后无过渡地跳回初始状态。</li>
+      <li><code>completeOnStop</code>：停止前先播完当前动画。</li>
+    </ul>
+    <p>减少动效开启时，图标不播放动画。</p>
+
+    <h2 id="api">API</h2>
+    <PropsTable props={props} />
+    <p>
+      <code>AnimateIcon</code> 接受同样的属性（<code>size</code> 除外），另有 <code>asChild</code>，让动画作用在子元素上。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">对应官方文档 2026-10-18 版本。</p>
+  </div>
+</DocsLayout>

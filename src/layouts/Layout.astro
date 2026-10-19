@@ -1,0 +1,66 @@
+---
+import '@/styles/global.css';
+import SiteHeader from '@/components/SiteHeader.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  variant?: 'home' | 'docs';
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = 'Animate UI 中文文档：把 Radix UI、Base UI、React Aria 的底座原语换成带动效的版本，你的 shadcn/ui 组件结构、样式与 API 全部保持不变。',
+  variant = 'docs',
+  bodyClass = '',
+} = Astro.props;
+
+const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI 中文文档`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js-ready');
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <SiteHeader variant={variant} />
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="footer" />
+
+    <script>
+      const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.04 },
+        );
+        revealables.forEach((el) => io.observe(el));
+      } else {
+        revealables.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>

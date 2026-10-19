@@ -1,0 +1,92 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+
+const install = `bun add @animate-ui/react motion`;
+const animateOne = `bunx @animate-ui/cli@latest animate all
+# 只处理部分组件
+bunx @animate-ui/cli@latest animate dialog dropdown-menu tooltip
+# 先预览改动，不写入文件
+bunx @animate-ui/cli@latest animate accordion --dry-run`;
+const provider = `import { AnimateUIProvider } from '@animate-ui/react/provider';
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <AnimateUIProvider tempo={1.2}>{children}</AnimateUIProvider>;
+}`;
+const checks = `<AnimateUIProvider checkAnimation="pop">{children}</AnimateUIProvider>`;
+---
+
+<DocsLayout
+  title="安装"
+  description="安装 Animate UI，然后把你项目里的 shadcn/ui 组件切换成带动效的原语。"
+  path="/docs/installation"
+  group="开始"
+>
+  <div class="doc-prose">
+    <h2 id="packages">安装依赖</h2>
+    <CodeBlock code={install} lang="bash" label="终端" />
+    <p>
+      <code>@animate-ui/react</code> 使用你组件已经依赖的那套原语库：<code>radix-ui</code>、<code>@base-ui/react</code>
+      或 <code>react-aria-components</code>。只需要安装你实际用到的底座。
+    </p>
+
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead>
+          <tr><th>依赖</th><th>要求</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>react / react-dom</td><td><code>19.x</code></td></tr>
+          <tr><td>motion</td><td><code>14.x</code>，peer 依赖</td></tr>
+          <tr><td>Node.js</td><td><code>22.12</code> 或更高（CLI 要求）</td></tr>
+          <tr><td>radix-ui / @base-ui/react / react-aria-components</td><td>按你的底座安装其一</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="animate">让组件动起来</h2>
+    <p>
+      在项目根目录运行 CLI。它通过 <code>components.json</code> 找到你安装的 shadcn/ui
+      组件，把其中的 primitive import 换成 Animate UI 的版本，并删除 Motion 已经接管的 CSS 动画类。
+    </p>
+    <CodeBlock code={animateOne} lang="bash" label="终端" />
+    <p>
+      命令只修改现有文件，不复制组件。已经处理过的组件会跳过，重复运行不会产生新改动。
+    </p>
+
+    <h2 id="tempo">调整节奏</h2>
+    <p>
+      所有动画共享一套时长。把应用包进 <code>AnimateUIProvider</code>，就能整体调快或调慢：
+    </p>
+    <CodeBlock code={provider} lang="tsx" label="app/layout.tsx" />
+    <p>
+      <code>tempo</code> 会乘到每一个时长与弹簧参数上：<code>0.8</code> 更利落，<code>1.2</code> 更从容。不包 Provider
+      时使用默认值 <code>1</code>。
+    </p>
+
+    <h2 id="checks">选择勾选的画法</h2>
+    <p>
+      勾选标记默认“画”出来：选中时描边像笔一样画出，取消时擦除。只有勾选与取消会触发动画；页面加载时已经存在的勾选、或者对话框与菜单打开时出现的勾选，都静止显示。
+    </p>
+    <p><code>checkAnimation="pop"</code> 改为弹出：从一半大小、轻微模糊中进入，取消时缩回。单选场景（select、combobox、菜单中的 radio 项）里，勾选会从离开的项滑向被选中的项。</p>
+    <CodeBlock code={checks} lang="tsx" label="App.tsx" />
+    <p>
+      它作用于内部所有勾选：复选框，以及菜单、选择器、组合框与列表里的勾选。单个勾选自身的 <code>animation</code>
+      属性优先于它。嵌套 Provider 会保留未设置的项：内层只写 <code>tempo</code> 时，外层
+      <code>checkAnimation</code> 继续生效。
+    </p>
+
+    <h2 id="manual">手动安装与样式</h2>
+    <p>
+      Animate UI 不要求 Tailwind。原语只提供行为、无障碍与动效，外观仍由你的类名或样式表决定。CLI
+      删除的是 tw-animate-css 工具类、shadcn/ui 的关键帧，以及各原语自己的 CSS 过渡（Base UI 的
+      <code>data-starting-style</code>、React Aria 的 <code>data-entering</code>、从 CSS 变量读取的高度等）。
+    </p>
+    <p>
+      如果你的项目不是 shadcn/ui，也可以直接安装 <code>@animate-ui/react</code>，把 import
+      换成对应的子路径，不改其他代码。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">对应官方文档 2026-10-18 版本。</p>
+  </div>
+</DocsLayout>

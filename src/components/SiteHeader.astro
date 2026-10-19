@@ -1,0 +1,59 @@
+---
+interface Props {
+  variant?: 'home' | 'docs';
+}
+
+const { variant = 'docs' } = Astro.props;
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/docs', label: '文档' },
+  { href: '/docs/primitives', label: '原语' },
+  { href: '/docs/backgrounds', label: '背景' },
+  { href: '/docs/icons', label: '图标' },
+];
+
+const active = (href: string) => (href === '/docs' ? path === '/docs' : path.startsWith(href));
+---
+
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-lime focus:px-4 focus:py-2 focus:text-soot"
+>跳到正文</a>
+
+<header class="site-header" data-header data-variant={variant}>
+  <div class="shell flex h-full items-center justify-between gap-6">
+    <a href="/" class="flex shrink-0 items-baseline gap-2" aria-label="Animate UI 文档首页">
+      <span class="wordmark-name">Animate UI</span>
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="主导航">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-link', active(link.href) && 'is-active']}
+            aria-current={active(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a href="https://github.com/imskyleen/animate-ui" class="nav-link" rel="noreferrer">
+        GitHub
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="/docs/installation" class="header-action press">安装</a>
+      <details class="mobile-menu relative md:hidden">
+        <summary class="nav-link cursor-pointer list-none">菜单</summary>
+        <div class="mobile-panel">
+          {links.map((link) => <a href={link.href} class="mobile-link">{link.label}</a>)}
+          <a href="/docs/installation" class="mobile-link">安装</a>
+          <a href="https://github.com/imskyleen/animate-ui" class="mobile-link">GitHub</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

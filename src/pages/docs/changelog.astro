@@ -1,0 +1,61 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+---
+
+<DocsLayout
+  title="更新日志"
+  description="Animate UI 2.0.0：从复制组件，改为替换原语。"
+  path="/docs/changelog"
+  group="开始"
+>
+  <div class="doc-prose">
+    <h2 id="v2">2.0.0</h2>
+    <p>
+      Animate UI 现在是一个 npm 包。它不再复制 shadcn/ui 组件的动画版本，而是保留你的组件，替换它们所依赖的原语。
+    </p>
+    <ul>
+      <li>
+        <strong><code>@animate-ui/react</code></strong>：Radix UI、Base UI 与 React Aria 的带动效原语，API
+        与对应库完全一致，额外提供 <code>transition</code> / <code>exitTransition</code>。
+      </li>
+      <li>
+        <strong><code>@animate-ui/cli</code></strong>：<code>animate-ui animate &lt;component&gt;</code>
+        替换已安装 shadcn/ui 组件的 primitive import，并删除 Motion 取代的 CSS 动画，适配各种底座与风格；<code>animate-ui migrate</code>
+        把 v1 项目迁到 v2，能自动改的 import 先改，v1 独有的部分列为手动步骤，最后才询问是否删除不再被引用的 v1 文件。
+      </li>
+      <li>新增 React Aria 支持；Radix Dialog 之上提供 Vaul 的直接替代品；不再支持 Headless UI。</li>
+      <li>
+        <strong><code>AnimateUIProvider</code></strong>：一个 <code>tempo</code> 调快或调慢全部动画；
+        <code>checkAnimation</code> 选择画勾或弹勾，单选中的勾会从一项滑到另一项；<code>reducedMotion</code> 决定减少动效如何应用。
+      </li>
+      <li>图标：Lucide 动画图标，新增 133 个，通过 shadcn 安装；核心来自 <code>@animate-ui/react/icons</code>，新增 <code>speed</code> 属性。</li>
+      <li>统一的动效规则：弹簧与短 ease-out 补间、退场快于入场、只动 transform 与 opacity、动画可打断、键盘操作不等动画、默认尊重减少动效。</li>
+      <li>
+        新组件：Combobox、Context Menu、Drawer、Menubar、Navigation Menu、Pagination、Questionnaire、Select、Slider、Toast（凡是有这些组件的库都提供），以及
+        Input OTP、Scroll Fade、Sliding Text、Swapping Text；Sidebar 也支持 Base UI 与 React Aria。
+      </li>
+      <li>Hugeicons：Lucide 之外的第二套动画图标库。</li>
+      <li>
+        AI：Animate UI skill（<code>bunx skills add imskyleen/animate-ui</code>）教 Claude Code、Cursor 或 Codex
+        用 Animate UI 的方式给任意组件加动效；<code>animate-ui audit</code> 列出项目里的动画与各自的开销，供 skill 审查；每个 registry
+        文件都可以通过 shadcn MCP server 添加。
+      </li>
+      <li>背景：新增 Topography 与 Glyph。动画背景在离屏与隐藏标签页时暂停，减少动效时显示静止帧，内容始终在上层并可点击。</li>
+      <li>Registry：背景、图标与带样式的按钮（Liquid、Flip、GitHub Stars、Theme Toggler）都是通过 shadcn CLI 加入项目的文件，可以随意改样式；Code Block 还提供现成的 block。</li>
+      <li>Motion 14：<code>motion</code> 14 成为 peer 依赖。</li>
+      <li>新文档：每个原语一页，每个库一个标签。</li>
+    </ul>
+    <p>v1 文档仍然保留在 <a href="https://v1.animate-ui.com">v1.animate-ui.com</a>。</p>
+
+    <h2 id="migration">从 v1 升级</h2>
+    <p>先预览，再执行：</p>
+    <CodeBlock
+      code={`bunx @animate-ui/cli@latest migrate all --dry-run
+bunx @animate-ui/cli@latest migrate all`}
+      lang="bash"
+      label="终端"
+    />
+    <p>完整的迁移步骤与需要人工处理的项，见 <a href="/docs/cli">CLI</a>。</p>
+  </div>
+</DocsLayout>

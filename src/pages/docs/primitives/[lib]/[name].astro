@@ -1,0 +1,81 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import PropsTable from '@/components/PropsTable.astro';
+import { primitives, libraryMeta, type LibraryId } from '@/data/docs';
+
+export function getStaticPaths() {
+  return primitives.map((primitive) => ({
+    params: { lib: primitive.lib, name: primitive.name },
+    props: { primitive },
+  }));
+}
+
+const { primitive } = Astro.props;
+const meta = libraryMeta[primitive.lib as LibraryId];
+const isOwn = primitive.lib === 'animate-ui';
+
+---
+
+<DocsLayout
+  title={`${primitive.title} · ${meta.name}`}
+  description={primitive.desc}
+  path={primitive.path}
+  group={`原语 / ${meta.name}`}
+>
+  <div class="doc-prose">
+    <h2 id="install">安装</h2>
+    <p>
+      {isOwn
+        ? '自有原语直接来自 @animate-ui/react，不依赖 Radix UI、Base UI 或 React Aria；装上包即可使用。'
+        : `${meta.name} 的原语保持上游 API 不变，安装只需要三步：加包、加组件、把 import 换掉。`}
+    </p>
+    <CodeBlock code={primitive.install.join('\n')} lang="bash" label="终端" />
+
+    <h2 id="usage">用法</h2>
+    <p>
+      {isOwn
+        ? '直接从 @animate-ui/react 的对应子路径引入，下面就是完整示例；样式由你的类名决定。'
+        : `从 Animate UI 引入原语，其余结构、属性与 data 属性都保持 ${meta.name} 的写法。也可以按子路径单独引入：`}
+    </p>
+    {!isOwn && <CodeBlock code={primitive.importLine} lang="tsx" label="tsx" />}
+    {
+      primitive.usage.length > 0 ? (
+        primitive.usage.map((code) => <CodeBlock code={code} lang="tsx" label={primitive.name + '.tsx'} class="mt-4" />)
+      ) : (
+        <p class="note" style="color:var(--color-muted)">
+          这一页没有独立示例，完整用法见{' '}
+          <a href={meta.upstream} style="color:var(--color-accent);text-decoration:underline" rel="noreferrer">
+            {meta.name} 官方文档
+          </a>
+          ；换成 Animate UI 的 import 即可获得同样的动效。
+        </p>
+      )
+    }
+
+    <h2 id="motion">动效</h2>
+    <ul>
+      {primitive.anim.map((item) => <li>{item}</li>)}
+    </ul>
+    <p>
+      所有时长都会乘以 <code>AnimateUIProvider</code> 的 <code>tempo</code>，并遵守系统的减少动效设置。
+    </p>
+
+    <h2 id="api">API</h2>
+    <p>
+      动效相关的 <code>transition</code> 与 <code>exitTransition</code> 是 Animate UI 唯一新增的属性；
+      {isOwn ? '其余 props 见上表。' : `其余 props 与 ${meta.name} 完全一致。`}
+    </p>
+    {primitive.props.length > 0 ? <PropsTable props={primitive.props} upstream={meta.upstream} /> : (
+      <p class="note" style="color:var(--color-muted)">这一页没有额外的动画属性，API 与 {meta.name} 相同。</p>
+    )}
+
+    {
+      primitive.updated && (
+        <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
+          内容对应官方文档 {primitive.updated} 版本。
+        </p>
+      )
+    }
+  </div>
+</DocsLayout>

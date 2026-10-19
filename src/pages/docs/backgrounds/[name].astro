@@ -1,0 +1,65 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import PropsTable from '@/components/PropsTable.astro';
+import { backgrounds } from '@/data/docs';
+
+export function getStaticPaths() {
+  return backgrounds.map((background) => ({
+    params: { name: background.slug },
+    props: { background },
+  }));
+}
+
+const { background } = Astro.props;
+---
+
+<DocsLayout
+  title={`${background.title} 背景`}
+  description={background.desc}
+  path={background.path}
+  group="背景"
+>
+  <div class="doc-prose">
+    <h2 id="install">安装</h2>
+    <p>背景是项目里的一个文件，用 shadcn CLI 添加，然后按需要改颜色与速度。</p>
+    <CodeBlock code={background.install} lang="bash" label="终端" />
+
+    <h2 id="usage">用法</h2>
+    <p>把背景放进一个定位容器，内容渲染在上层；容器需要自己处理溢出。</p>
+    {
+      background.usage.length > 0 ? (
+        <CodeBlock code={background.usage[0]} lang="tsx" label={`${background.slug}.tsx`} />
+      ) : (
+        <p class="note" style="color:var(--color-muted)">用法示例见官方文档。</p>
+      )
+    }
+
+    <h2 id="motion">动效</h2>
+    <ul>
+      {background.anim.map((item) => <li>{item}</li>)}
+    </ul>
+    <p>
+      所有背景都会在离开视口与标签页隐藏时暂停；减少动效时保留静止构图，不播放位移与循环。
+    </p>
+
+    <h2 id="api">API</h2>
+    {background.props.length > 0 ? (
+      <PropsTable props={background.props} />
+    ) : (
+      <p class="note" style="color:var(--color-muted)">这一页没有额外的可配置属性。</p>
+    )}
+    <p>
+      背景接受容器 <code>div</code> 的全部属性，<code>className</code> 用来控制位置与尺寸；内容作为
+      <code>children</code> 渲染在背景之上。
+    </p>
+
+    {
+      background.updated && (
+        <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
+          内容对应官方文档 {background.updated} 版本。
+        </p>
+      )
+    }
+  </div>
+</DocsLayout>

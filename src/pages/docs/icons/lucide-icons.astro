@@ -1,0 +1,40 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import IconIndex from '@/components/IconIndex';
+import icons from '@/data/icons.json';
+---
+
+<DocsLayout
+  title="Lucide 图标"
+  description="Animate UI 动画化的 Lucide 图标全集：先预览动画，再按需添加。"
+  path="/docs/icons/lucide-icons"
+  group="图标"
+>
+  <div class="doc-prose">
+    <p>
+      共 {icons.lucide.length} 个 Lucide 图标。每个图标都是项目里的一个文件，可以改描边、改动画；核心来自
+      <code>@animate-ui/react/icons</code>。
+    </p>
+
+    <h2 id="install">安装</h2>
+    <p>逐个添加，这里以 Bell 为例：</p>
+    <CodeBlock code="bunx shadcn@latest add @animate-ui/icons-lucide-bell" lang="bash" label="终端" />
+
+    <h2 id="usage">用法</h2>
+    <CodeBlock
+      code={`import { Bell } from '@/components/animate-ui/icons/bell';
+
+<Bell animateOnHover />;`}
+      lang="tsx"
+      label="bell.tsx"
+    />
+    <p>
+      触发器、动画、计时与全部属性在各图标库之间完全一致，见<a href="/docs/icons/get-started">开始使用</a>。
+    </p>
+
+    <h2 id="catalog">全部图标</h2>
+    <p>搜索名称，点击复制安装命令。</p>
+    <IconIndex client:load names={icons.lucide} prefix="icons-lucide" library="Lucide" />
+  </div>
+</DocsLayout>

@@ -1,0 +1,63 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+
+const registry = `{
+  "registries": {
+    "@animate-ui": "https://animate-ui.com/r/{name}.json"
+  }
+}`;
+
+const server = `{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}`;
+---
+
+<DocsLayout
+  title="MCP"
+  description="通过 shadcn MCP server，在 AI 助手里浏览并添加 Animate UI 的图标、背景与带样式的组件。"
+  path="/docs/mcp"
+  group="开始"
+>
+  <div class="doc-prose">
+    <p>
+      <a href="https://ui.shadcn.com/docs/mcp">shadcn MCP server</a> 让 AI 助手搜索 Animate UI
+      的 registry，并把图标、背景与带样式的组件（Liquid、Flip、GitHub Stars、Theme Toggler 按钮，以及 Code Block）加入项目。
+    </p>
+
+    <h2 id="registry">添加 registry</h2>
+    <p>MCP server 会搜索 <code>components.json</code> 中列出的 registry。加上 Animate UI 的：</p>
+    <CodeBlock code={registry} lang="json" label="components.json" />
+
+    <h2 id="client">配置 MCP server</h2>
+    <p>按你的客户端运行对应命令：</p>
+    <CodeBlock code="bunx shadcn@latest mcp init --client claude" lang="bash" label="Claude Code" />
+    <CodeBlock code="bunx shadcn@latest mcp init --client cursor" lang="bash" label="Cursor" class="mt-3" />
+    <CodeBlock code="bunx shadcn@latest mcp init --client vscode" lang="bash" label="VS Code" class="mt-3" />
+    <p>
+      也可以手动写入客户端配置（Claude Code 用 <code>.mcp.json</code>，Cursor 用
+      <code>.cursor/mcp.json</code>，VS Code 用 <code>.vscode/mcp.json</code>）：
+    </p>
+    <CodeBlock code={server} lang="json" label="mcp 配置" />
+
+    <h2 id="use">使用</h2>
+    <p>可以对助手说：</p>
+    <ul>
+      <li>“给我看看 Animate UI registry 里的动画图标。”</li>
+      <li>“添加 Animate UI 的 Lucide 铃铛图标。”</li>
+      <li>“把 Animate UI 的星空背景加到首屏。”</li>
+      <li>“添加 Animate UI 的液体按钮。”</li>
+    </ul>
+    <p>
+      要给现有的 shadcn/ui 组件接上动效，请使用 <a href="/docs/cli">CLI</a> 或
+      <a href="/docs/skills">Skill</a>；MCP 负责把 registry 里的文件加入项目。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">对应官方文档 2026-10-18 版本。</p>
+  </div>
+</DocsLayout>

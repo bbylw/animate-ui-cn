@@ -1,0 +1,180 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+
+const usage = `Usage: animate-ui animate <components...|all> [options]
+
+Arguments:
+  components      the components to animate (their file names in your ui
+                  folder), or all
+
+Options:
+  --cwd <path>    the project directory (default: the current directory)
+  --dry-run       show the changes without writing them
+  --exclude <components...>
+                  leave these components out: comma-separated
+  --exclude sidebar,tooltip
+  -h, --help      show the help`;
+
+const change = `import { Dialog as DialogPrimitive } from 'radix-ui';
+import { Dialog as DialogPrimitive } from '@animate-ui/react/primitives/radix-ui';`;
+
+const output = `ok components/ui/accordion.tsx
+    Accordion: radix-ui → @animate-ui/react/primitives/radix-ui
+    removed CSS animations: data-open:animate-accordion-down …
+
+ok components/ui/dialog.tsx
+    Dialog: radix-ui → @animate-ui/react/primitives/radix-ui
+    removed CSS animations: data-open:animate-in data-closed:animate-out …
+
+2 files animated.`;
+
+const migrate = `# 先预览，迁移会改动项目里的多个文件
+bunx @animate-ui/cli@latest migrate all --dry-run
+
+# 只迁移部分 v1 原语
+bunx @animate-ui/cli@latest migrate accordion tooltip
+
+# 不询问，直接删除不再被引用的 v1 文件
+bunx @animate-ui/cli@latest migrate all --delete`;
+
+const audit = `bunx @animate-ui/cli@latest audit
+# 只读某些目录或文件
+bunx @animate-ui/cli@latest audit src/components app/page.tsx
+# 输出 JSON，方便脚本处理
+bunx @animate-ui/cli@latest audit --json`;
+---
+
+<DocsLayout
+  title="CLI"
+  description="用 Animate UI CLI 给 shadcn/ui 组件接上动效、从 v1 迁移，并列出项目里所有会动的属性。"
+  path="/docs/cli"
+  group="开始"
+>
+  <div class="doc-prose">
+    <p>
+      CLI 原地修改你的组件，不复制任何东西：把 import 的 primitive 换成
+      <code>@animate-ui/react</code> 中带动效的版本，并删除 Motion 已经取代的 CSS 动画。需要 Node.js 22.12 或更高版本。
+    </p>
+
+    <h2 id="animate">animate</h2>
+    <p>处理项目里已安装的 shadcn/ui 组件。可以全部处理、点名处理，或用 <code>--exclude</code> 排除。</p>
+    <CodeBlock code={usage} lang="txt" label="帮助" copy={false} />
+
+    <h3>它改了什么</h3>
+    <p>
+      <code>animate</code> 通过 <code>components.json</code> 的 <code>ui</code> 别名（结合
+      <code>tsconfig.json</code> 的 paths）定位组件，然后修改两处，Tailwind CSS 3 上是三处：
+    </p>
+    <p><strong>1. import 来源。</strong>它会模仿你原来的 import 风格，所以使用这些 import 的代码不需要改：</p>
+    <CodeBlock code={change} lang="tsx" label="components/ui/dialog.tsx" />
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>你的 import</th><th>替换为</th></tr></thead>
+        <tbody>
+          <tr><td>radix-ui</td><td>@animate-ui/react/primitives/radix-ui</td></tr>
+          <tr><td>@radix-ui/react-&lt;primitive&gt;</td><td>@animate-ui/react/primitives/radix-ui/&lt;primitive&gt;</td></tr>
+          <tr><td>@base-ui/react</td><td>@animate-ui/react/primitives/base-ui</td></tr>
+          <tr><td>@base-ui/react/&lt;primitive&gt;</td><td>@animate-ui/react/primitives/base-ui/&lt;primitive&gt;</td></tr>
+          <tr><td>react-aria-components</td><td>@animate-ui/react/primitives/react-aria</td></tr>
+          <tr><td>vaul</td><td>@animate-ui/react/primitives/radix-ui/drawer</td></tr>
+          <tr><td>input-otp</td><td>@animate-ui/react/primitives/input-otp</td></tr>
+          <tr><td>@shadcn/react/questionnaire</td><td>@animate-ui/react/primitives/questionnaire</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      伞形入口会重新导出库里其余内容，所以混合了动画与非动画部分的 import（例如 <code>{'{ Dialog, Slot }'}</code>）仍然可用；没有可动画内容的 import 保持不动。
+    </p>
+    <p>
+      <strong>2. CSS 动画。</strong>保留下来的话会叠在 Motion 上，所以 CLI 会从
+      <code>className</code>、<code>cn()</code>、<code>clsx()</code>、<code>cva()</code>、<code>tv()</code>
+      中移除：tw-animate-css 工具类（<code>animate-in</code>、<code>fade-in-0</code>、<code>zoom-in-95</code> 等，含变体）、shadcn/ui 的关键帧（<code>animate-accordion-down</code> 等）、各原语的 CSS 过渡（Base UI 的 <code>data-starting-style</code>、React Aria 的 <code>data-entering</code>、从 CSS 变量读取的高度）。
+    </p>
+    <p>
+      <strong>3. Tailwind CSS 3 的居中。</strong>Tailwind 3 用 <code>translate-x-[-50%]</code> 写
+      <code>transform</code>，会与 Motion 冲突，CLI 改为用 margin 居中（<code>inset-0 m-auto h-fit</code>）。Tailwind
+      4 的 translate 使用独立属性，可以与 Motion 共存，因此保留。
+    </p>
+
+    <h3>输出</h3>
+    <CodeBlock code={output} lang="txt" label="终端" copy={false} />
+    <p>
+      未安装的组件会给出对应的 <code>shadcn add</code> 命令并以退出码 1 结束；尚未支持的原语列在
+      <strong>Not animated yet</strong> 下保持原样；如果 <code>@animate-ui/react</code> 尚未安装，CLI
+      会提示安装它和 <code>motion</code>。
+    </p>
+
+    <h3>支持的原语</h3>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>底座</th><th>原语</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Radix UI</td>
+            <td>Accordion、Alert Dialog、Checkbox、Collapsible、Context Menu、Dialog、Drawer（Vaul）、Dropdown Menu、Hover Card、Menubar、Navigation Menu、Popover、Progress、Radio Group、Select、Slider、Switch、Tabs、Toggle、Toggle Group、Tooltip</td>
+          </tr>
+          <tr>
+            <td>Base UI</td>
+            <td>Accordion、Alert Dialog、Checkbox、Collapsible、Combobox、Context Menu、Dialog、Drawer、Menu、Menubar、Navigation Menu、Popover、Preview Card、Progress、Radio、Radio Group、Select、Slider、Switch、Tabs、Toast、Toggle、Toggle Group、Tooltip</td>
+          </tr>
+          <tr>
+            <td>React Aria</td>
+            <td>Checkbox、Disclosure、ListBox、Menu、Modal、Popover、ProgressBar、RadioGroup、Slider、Switch、Tabs、TagGroup、ToggleButton、ToggleButtonGroup、Tooltip</td>
+          </tr>
+          <tr>
+            <td>其他</td>
+            <td>Input OTP（input-otp）、Questionnaire（@shadcn/react）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="migrate">migrate</h2>
+    <p>把 v1（registry 复制进 <code>components/animate-ui</code> 的文件）迁移到 <code>@animate-ui/react</code>。</p>
+    <CodeBlock code={migrate} lang="bash" label="终端" />
+    <p>
+      迁移会按 <code>components.json</code> 的别名重写所有引用 v1 的文件：import 改到新包，v1 的导出名映射到 v2
+      的组件；改名的 props 会被替换（<code>keepRendered</code> → <code>forceMount</code>、<code>side</code> →
+      <code>data-side</code> 等）；v1 中 Base UI beta 的 props 会按 Base UI 1 的改名重写或标注。
+    </p>
+    <p>
+      需要人工处理的地方会带文件名与行号、以 <code>!</code> 标出：只存在于 v1 的组件与 hook、v2 不再接受的 Motion
+      props（<code>initial</code>、<code>animate</code>、<code>layoutId</code>…），以及没有 v2 对应物的 Files 与 Headless UI。
+      结束后 CLI 会询问如何处理不再被引用的 v1 文件；非交互环境下默认保留，除非传入 <code>--delete</code>。
+    </p>
+
+    <h2 id="audit">audit</h2>
+    <p>
+      <code>audit</code> 只读地列出项目里所有会动的属性与它们的开销，不修改任何文件。它读取 Motion 的 props
+      与 <code>animate()</code> 调用、Tailwind 的 transition / duration / ease / animation 类，以及 CSS 的
+      <code>transition</code>、<code>animation</code>、<code>@keyframes</code> 与 <code>will-change</code>。
+    </p>
+    <CodeBlock code={audit} lang="bash" label="终端" />
+    <p>
+      属性按开销分类：<strong>compositor</strong>（transform、opacity、filter，GPU 绘制）、<strong>main-thread</strong>（Motion
+      的 x / y / scale / rotate 简写，不触发布局但每帧由 JS 写入）、<strong>paint</strong>（颜色、阴影、SVG
+      描边，每帧重绘）与 <strong>layout</strong>（width、height、top、margin，每帧重新测量）。报告陈述事实，不做评分。
+    </p>
+
+    <h2 id="options">选项</h2>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>选项</th><th>命令</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>--cwd &lt;path&gt;</td><td>全部</td><td>项目目录（animate 与 migrate 还需要其中的 components.json）。</td></tr>
+          <tr><td>--dry-run</td><td>animate / migrate</td><td>只显示改动，不写入文件。</td></tr>
+          <tr><td>--exclude</td><td>animate / migrate</td><td>从 all 中排除指定组件，逗号分隔或重复传入。</td></tr>
+          <tr><td>--delete</td><td>migrate</td><td>删除不再被引用的 v1 文件，不再询问。</td></tr>
+          <tr><td>--keep</td><td>migrate</td><td>保留这些文件，不再询问。</td></tr>
+          <tr><td>--json</td><td>audit</td><td>以 JSON 输出报告。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      组件找不到或命令失败时退出码为 1；在 migrate 的询问中中止时为 130。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">对应官方文档 2026-10-18 版本。</p>
+  </div>
+</DocsLayout>

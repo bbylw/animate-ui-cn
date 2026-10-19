@@ -1,0 +1,150 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+import { counts, libraryMeta } from '@/data/docs';
+
+const before = `import { Accordion as AccordionPrimitive } from 'radix-ui';`;
+const after = `import { Accordion as AccordionPrimitive } from
+  '@animate-ui/react/primitives/radix-ui';`;
+---
+
+<DocsLayout
+  title="简介"
+  description="为 Radix UI、Base UI 与 React Aria 提供带动效的即插即用原语，基于 Motion 构建。"
+  path="/docs"
+  group="文档"
+>
+  <div class="doc-prose">
+    <p>
+      Animate UI 动的是组件底下的<strong>原语</strong>，不是组件本身。你的 shadcn/ui 组件仍然属于你：结构、样式、API
+      都不变，改变的只有 primitive 的 import 来源。
+    </p>
+
+    <div class="swap-grid">
+      <div>
+        <p class="swap-label">改动前</p>
+        <CodeBlock code={before} lang="tsx" copy={false} label="radix-ui" />
+      </div>
+      <div>
+        <p class="swap-label">改动后</p>
+        <CodeBlock code={after} lang="tsx" copy={false} label="@animate-ui/react" />
+      </div>
+    </div>
+
+    <h2 id="why">为什么是原语</h2>
+    <p>
+      shadcn/ui 组件更新频繁，风格与底座也各不相同。Animate UI 不复制这些组件：每个 Animate UI
+      原语的 API 与它所属的库完全一致，只是内部多了 Motion。无论你的 shadcn/ui 怎么配置，换 import
+      就够了，一条命令可以处理所有已安装的组件：
+    </p>
+    <CodeBlock code="bunx @animate-ui/cli@latest animate all" lang="bash" label="终端" />
+
+    <h2 id="motion">动效的分寸</h2>
+    <p>每个原语都遵守同一组规则：</p>
+    <ul>
+      <li>弹簧与短补间，使用强 ease-out 曲线；</li>
+      <li>退场比入场更快，离开不拖沓；</li>
+      <li>只改变 transform 与 opacity，不触发布局；</li>
+      <li>动画可被打断，随时从当前位置接管；</li>
+      <li>键盘导航不做等待动画；</li>
+      <li>默认尊重系统减少动效设置，不需要额外配置。</li>
+    </ul>
+    <p>
+      克制是刻意的。一天要打开五十次的菜单必须显得快，而不是显得厉害：每个原语只动到能说明“它从哪来、到哪去”为止，然后把路让开。
+    </p>
+
+    <h2 id="libraries">三套底座，一套动效</h2>
+    <p>
+      Animate UI 支持 {counts.libraries} 套 shadcn/ui 的底座，外加一批自有原语：{counts.primitives} 个原语、{counts.backgrounds}
+      个背景、2 套动画图标库。每一页都标注了对应的库，切换库时组件结构不变，只换 import 路径。
+    </p>
+
+    <div class="lib-list">
+      {
+        Object.entries(libraryMeta).map(([id, meta]) => (
+          <a href={`/docs/primitives#${id}`} class="lib-row">
+            <span class="lib-name">{meta.name}</span>
+            <span class="lib-blurb">{meta.blurb}</span>
+            <span class="lib-count">{counts.byLib[id as keyof typeof counts.byLib]}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <h2 id="next">接下来</h2>
+    <p>
+      从<a href="/docs/installation">安装</a>开始，或者先看 <a href="/docs/primitives">原语总览</a>
+      。如果你想把现有项目从 v1 迁过来，<a href="/docs/cli">CLI</a> 里的 migrate 会列出每一步。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
+      本站为非官方中文文档，内容译自 animate-ui.com，对应 2026-10-18 版本；组件与文案版权归原作者 Skyleen 所有。
+    </p>
+  </div>
+</DocsLayout>
+
+<style>
+  .swap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 760px) {
+    .swap-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .swap-label {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .lib-list {
+    display: grid;
+    margin-top: 1.75rem;
+  }
+
+  .lib-row {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding: 0.9rem 0.75rem;
+    transition: background-color 180ms ease;
+  }
+
+  .lib-row:hover {
+    background: var(--color-surface);
+  }
+
+  .lib-name {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .lib-blurb {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+
+  .lib-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 640px) {
+    .lib-row {
+      grid-template-columns: 1fr auto;
+    }
+    .lib-blurb {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

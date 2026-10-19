@@ -1,0 +1,62 @@
+---
+import { getHighlighter, cleanCode } from '@/lib/shiki';
+
+interface Props {
+  code: string;
+  lang?: string;
+  label?: string;
+  copy?: boolean;
+  class?: string;
+}
+
+const { code, lang = 'tsx', label, copy = true, class: className = '' } = Astro.props;
+const highlighter = await getHighlighter();
+const source = cleanCode(code);
+const html = highlighter.codeToHtml(source, {
+  lang: langs().includes(lang) ? lang : 'tsx',
+  theme: 'github-dark-default',
+});
+
+function langs() {
+  return ['tsx', 'jsx', 'ts', 'js', 'bash', 'json', 'css', 'html', 'md', 'txt'];
+}
+---
+
+<figure class={`code-shell group relative ${className}`} data-ui="">
+  {
+    (label || copy) && (
+      <figcaption class="flex items-center justify-between gap-4 px-3.5 py-1.5">
+        <span class="text-[0.75rem] text-[#9a9a92]">{label ?? lang}</span>
+        {copy && (
+          <button
+            type="button"
+            class="copy-btn cursor-pointer px-1 py-0.5 text-[0.75rem] transition-colors"
+            data-copy={source}
+            aria-label="复制代码"
+          >
+            复制
+          </button>
+        )}
+      </figcaption>
+    )
+  }
+  <div set:html={html} />
+</figure>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const target = (event.target as HTMLElement)?.closest<HTMLButtonElement>('.copy-btn');
+    if (!target) return;
+    const text = target.dataset.copy ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+      const previous = target.textContent;
+      target.textContent = '已复制';
+      window.setTimeout(() => {
+        target.textContent = previous;
+      }, 1600);
+    } catch {
+      target.textContent = '请手动复制';
+    }
+  });
+</script>

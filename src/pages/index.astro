@@ -1,0 +1,214 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeroFragment from '@/components/HeroFragment';
+import BigSwitch from '@/components/BigSwitch';
+import PinnedFlow from '@/components/PinnedFlow';
+import InstallPanel from '@/components/InstallPanel';
+import { counts } from '@/data/docs';
+import icons from '@/data/icons.json';
+
+const faqs = [
+  {
+    q: '它和 shadcn/ui 冲突吗？',
+    a: '不冲突。Animate UI 不复制你的组件，只把组件依赖的 primitive 换成带动效的版本；结构、类名与 API 都留在原处，CLI 通过 components.json 找到它们。',
+  },
+  {
+    q: '必须用 Tailwind 吗？',
+    a: '不必须。原语只负责行为、无障碍与动效，样式仍然是你自己的。文档里的类名只是示例，换成 CSS Modules 或原生 CSS 一样工作。',
+  },
+  {
+    q: '支持 React 18 吗？',
+    a: '要求 React 19。motion 14 是 peer 依赖，三套底座（radix-ui、@base-ui/react、react-aria-components）也需要各自安装。',
+  },
+  {
+    q: '会让包变大吗？',
+    a: 'CLI 只修改现有文件，不复制组件代码。体积主要来自 motion 14 与你在用的那套底座；没有用到的原语不会进入构建。',
+  },
+  {
+    q: '减少动效怎么处理？',
+    a: '默认跟随 prefers-reduced-motion：去掉位移与缩放，保留淡入和状态变化。也可以在 AnimateUIProvider 上用 reducedMotion 覆盖全局选择。',
+  },
+  {
+    q: '从 v1 怎么迁移？',
+    a: '运行 bunx @animate-ui/cli@latest migrate。它先改能自动处理的 import，再列出需要手动处理的文件与行号，最后才询问是否删除不再被引用的 v1 文件。',
+  },
+];
+
+const libraries = [
+  { name: 'Animate UI', value: counts.byLib['animate-ui'] },
+  { name: 'Base UI', value: counts.byLib['base-ui'] },
+  { name: 'Radix UI', value: counts.byLib['radix-ui'] },
+  { name: 'React Aria', value: counts.byLib['react-aria'] },
+];
+
+const peak = Math.max(...libraries.map((item) => item.value));
+const iconCount = icons.lucide.length + icons.hugeicons.length;
+---
+
+<Layout title="Animate UI 中文文档" variant="home">
+  <section class="hero">
+    <div class="shell">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span>换一行 import</span>
+          <span class="hero-title-lime">组件就开始动</span>
+        </h1>
+        <p class="hero-support">
+          Animate UI 把 Radix UI、Base UI、React Aria 的底座原语换成带动效的版本。结构、样式、API 都不变，包括你正在用的 shadcn/ui 组件。
+        </p>
+        <div class="hero-actions">
+          <a href="/docs/installation" class="hero-cta press">开始安装</a>
+          <a href="/docs/primitives" class="hero-link">浏览 {counts.primitives} 个原语</a>
+        </div>
+
+        <pre class="hero-diff" aria-label="import 替换示例"><span class="dim">// components/ui/dialog.tsx</span>
+<span class="del">- import {'{ Dialog }'} from 'radix-ui';</span>
+<span class="add">+ import {'{ Dialog }'} from '@animate-ui/react/primitives/radix-ui';</span></pre>
+
+        <nav class="hero-libs" aria-label="底座">
+          <a href="/docs/primitives#base-ui">Base UI</a>
+          <a href="/docs/primitives#radix-ui">Radix UI</a>
+          <a href="/docs/primitives#react-aria">React Aria</a>
+          <a href="/docs/primitives#animate-ui">Animate UI 自有</a>
+        </nav>
+
+        <p class="hero-note">三套底座加一套自有原语，共用同一组弹簧、时长与减少动效策略。</p>
+      </div>
+    </div>
+
+    <div class="hero-spec">
+      <div><strong>{counts.libraries}</strong><span>套底座</span></div>
+      <div><strong>{counts.primitives}</strong><span>个原语</span></div>
+      <div><strong>{iconCount}</strong><span>个动画图标</span></div>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-fragment">
+        <HeroFragment client:load />
+      </div>
+      <div class="stage-note">
+        <span>真实组件，不是截图</span>
+        <span>键盘可达</span>
+        <span>尊重减少动效</span>
+      </div>
+    </div>
+
+  </section>
+
+  <BigSwitch client:visible />
+
+  <PinnedFlow client:visible />
+
+  <section class="bars-section" aria-labelledby="bars-title">
+    <div class="shell bars-head" data-reveal>
+      <div>
+        <h2 id="bars-title">{counts.primitives}</h2>
+        <p class="bars-claim">个原语，四套底座</p>
+      </div>
+      <p class="bars-note">
+        <span><strong>{counts.backgrounds}</strong> 个背景</span>
+        <span><strong>{iconCount}</strong> 个动画图标</span>
+        <span><strong>149</strong> 页中文文档</span>
+      </p>
+    </div>
+    <div class="bars" aria-label="各底座的原语数量">
+      {
+        libraries.map((item) => (
+          <div
+            class:list={['bar', item.value === peak && 'is-lead']}
+            data-reveal
+            style={`height:${Math.round((item.value / peak) * 100)}%`}
+            title={`${item.name}：${item.value} 个原语`}
+          >
+            <span class="bar-value">{item.value}</span>
+            <span class="bar-name">{item.name}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="faq-section" aria-labelledby="faq-title">
+    <div class="shell faq-grid">
+      <div class="faq-head">
+        <h2 id="faq-title">常见问题</h2>
+        <p>替换、体积与迁移。</p>
+      </div>
+      <div class="faq-list" data-ui="">
+        {
+          faqs.map((item, index) => (
+            <details class="faq-tile" name="faq" open={index === 0} data-reveal style={`--delay:${index * 40}ms`}>
+              <summary>
+                {item.q}
+                <span class="faq-plus" aria-hidden="true" />
+              </summary>
+              <div class="faq-answer">{item.a}</div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="shell cta-grid">
+      <div data-reveal>
+        <h2 id="cta-title" class="cta-line">
+          <span>装一次，</span>
+          <span>全都动</span>
+        </h2>
+        <p class="cta-desc">
+          复制两条命令，在项目根目录执行。CLI 会处理所有已安装的 shadcn/ui 组件，再把改动逐项列给你。
+        </p>
+      </div>
+      <div data-reveal style="--delay:80ms"><InstallPanel client:visible /></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <nav class="f-tile f-nav" data-reveal aria-label="页脚导航">
+        <a href="/docs">文档</a>
+        <a href="/docs/primitives">原语</a>
+        <a href="/docs/backgrounds">背景</a>
+        <a href="/docs/icons">图标</a>
+        <a href="/docs/changelog">更新日志</a>
+      </nav>
+
+      <div class="f-tile f-time" data-reveal>
+        <span>北京时间</span>
+        <strong data-clock>--:--</strong>
+        <span>2026</span>
+      </div>
+
+      <div class="f-tile f-contact" data-reveal>
+        <span>源码与问题</span>
+        <a href="https://github.com/imskyleen/animate-ui" rel="noreferrer">github.com/imskyleen/animate-ui</a>
+        <span>MIT + Commons Clause</span>
+      </div>
+
+      <a class="f-tile f-invite" data-reveal href="/docs/installation">
+        从安装开始
+        <small>两条命令，接上你现有的组件。</small>
+      </a>
+
+      <div class="f-tile f-wordmark" data-reveal>Animate UI</div>
+
+    </div>
+  </footer>
+
+  <script is:inline>
+    const clock = document.querySelector('[data-clock]');
+    const tick = () => {
+      if (!clock) return;
+      clock.textContent = new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date());
+    };
+    tick();
+    window.setInterval(tick, 30000);
+  </script>
+</Layout>

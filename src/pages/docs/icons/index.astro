@@ -1,0 +1,95 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import icons from '@/data/icons.json';
+
+const lucideCount = icons.lucide.length;
+const hugeCount = icons.hugeicons.length;
+---
+
+<DocsLayout
+  title="图标"
+  description="为你已经在用的图标库提供动画版本。每个图标是项目里的一个文件，由 @animate-ui/react/icons 的一个小核心驱动。"
+  path="/docs/icons"
+  group="图标"
+>
+  <div class="doc-prose">
+    <p>
+      图标不是整块缩放，而是按真实物体的方式运动：铃铛会摆，爱心会跳，箭头会指向该去的方向。每个图标都是通过 shadcn CLI
+      加入项目的单个文件，可以随意改描边与动画；驱动它们的核心来自 <code>@animate-ui/react/icons</code>。
+    </p>
+
+    <div class="icon-libs">
+      <a href="/docs/icons/lucide-icons" class="icon-lib">
+        <span class="icon-lib-name">Lucide Icons</span>
+        <span class="icon-lib-count">{lucideCount} 个</span>
+        <span class="icon-lib-desc">Lucide 的完整免费图标集，逐个转成动画版本。</span>
+      </a>
+      <a href="/docs/icons/hugeicons" class="icon-lib">
+        <span class="icon-lib-name">Hugeicons</span>
+        <span class="icon-lib-count">{hugeCount} 个</span>
+        <span class="icon-lib-desc">Hugeicons 免费集，圆角描边、描边宽度 2。</span>
+      </a>
+    </div>
+
+    <h2 id="how">怎么工作</h2>
+    <p>
+      每个图标文件内部用 <code>AnimateIcon</code> 的上下文与 <code>IconWrapper</code> 定义自己的动画变体，触发、计时与持久化由同一个核心统一处理。因此不同图标库的 props
+      完全相同，详见<a href="/docs/icons/get-started">开始使用</a>。
+    </p>
+
+    <h2 id="install">安装一个图标</h2>
+    <p>以 Lucide 的 Bell 为例：</p>
+    <p><code>bunx shadcn@latest add @animate-ui/icons-lucide-bell</code></p>
+    <p>第一次安装图标时，CLI 会一并装上核心包与 Motion。</p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
+      两套图标库的完整清单见各自页面，可按名称搜索并复制安装命令。
+    </p>
+  </div>
+</DocsLayout>
+
+<style>
+  .icon-libs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 2.25rem;
+  }
+
+  .icon-lib {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.6rem;
+    background: var(--color-surface);
+    transition: background-color 200ms ease;
+  }
+
+  .icon-lib:hover {
+    background: var(--color-sunk);
+  }
+
+  .icon-lib-name {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .icon-lib-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+  }
+
+  .icon-lib-desc {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 640px) {
+    .icon-libs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

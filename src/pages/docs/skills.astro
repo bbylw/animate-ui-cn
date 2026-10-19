@@ -1,0 +1,112 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+---
+
+<DocsLayout
+  title="Skills"
+  description="把 Animate UI 的使用方式交给 AI 助手：什么时候跑 CLI、什么时候换 import、怎样用同一套动效语言处理自定义组件。"
+  path="/docs/skills"
+  group="开始"
+>
+  <div class="doc-prose">
+    <p>
+      Skill 让 Claude Code、Cursor、Codex 之类的助手获得项目上下文里的 Animate UI
+      知识。安装后，它知道何时运行 CLI、何时替换 import，以及如何用与所有原语相同的动效处理自定义组件。
+    </p>
+
+    <h2 id="install">安装</h2>
+    <CodeBlock code="bunx skills add imskyleen/animate-ui" lang="bash" label="终端" />
+    <p>
+      这会把 Animate UI skill 安装进当前项目。当你要求“给某个组件加动效”时，助手会自动加载它。加
+      <code>-g</code> 可以安装到所有项目。
+    </p>
+
+    <h2 id="what">它能做什么</h2>
+    <p>可以直接对助手说：</p>
+    <ul>
+      <li>“给我的 shadcn dialog 和 dropdown menu 加动效。”</li>
+      <li>“让保存按钮显示加载中，然后快速显示已保存。”</li>
+      <li>“我添加或删除待办时，让列表动起来。”</li>
+      <li>“点击菜谱卡片时展开成详情页，关闭时收回。”</li>
+      <li>“把这个 Phosphor 铃铛做成悬停会响的动画图标。”</li>
+      <li>“让菜单感觉更利落一点。”</li>
+      <li>“把这段视频里的动效复刻到我的卡片上，保留我的样式。”</li>
+      <li>“审查我项目里的动画：哪里慢、哪里卡？”</li>
+      <li>“把这个弹簧写成 CSS 给我。”</li>
+      <li>“把所有动画调慢一点。”</li>
+      <li>“把这个项目从 Animate UI v1 迁到 v2。”</li>
+    </ul>
+    <p>
+      它会读取 <code>components.json</code>、<code>package.json</code> 与组件的 import，判断组件建立在什么之上：shadcn/ui、Radix
+      UI、Base UI、React Aria，还是普通标记。
+    </p>
+
+    <h2 id="included">包含什么</h2>
+    <h3>正确的路径</h3>
+    <p>每个组件都走最短的那条路：</p>
+    <ul>
+      <li><strong>shadcn/ui 组件</strong>：运行 <code>@animate-ui/cli animate</code>，替换 primitive 并删除 Motion 取代的 CSS 动画。</li>
+      <li><strong>建立在 Radix UI、Base UI 或 React Aria 上</strong>：把 import 换成 <code>@animate-ui/react</code>，保留全部部件、props 与 data 属性。</li>
+      <li><strong>其他组件</strong>：按 Animate UI 的配方与 token 用 Motion 实现；已有现成组件时直接使用。</li>
+      <li><strong>v1 项目</strong>：运行 <code>@animate-ui/cli migrate</code>，再按列出的手动步骤处理。</li>
+    </ul>
+
+    <h3>动效 token</h3>
+    <p>
+      每个原语移动时使用的值：按角色划分的弹簧、补间与曲线，缩放、模糊、位移、旋转与交错，以及
+      <code>AnimateUIProvider</code> 的 <code>tempo</code>——一处改动，全局节奏随之变化。
+    </p>
+
+    <h3>配方</h3>
+    <p>
+      每一类组件怎么动：浮层、菜单、模态、面板与抽屉、披露、移动指示器、按压与切换，以及由 CSS
+      变量驱动的底座组件。每个配方都展示如何把 Motion 接到 Radix UI、Base UI、React Aria 或普通标记上。
+    </p>
+
+    <h3>交互模式</h3>
+    <p>
+      按名字就能要到的现成模式：按钮从加载到成功、列表增删、拖动排序、卡片展开、骨架屏让位、计数徽标、错误时输入框抖动、滑动删除、网格筛选排序、表单步骤、横幅把页面推下去。它们应用在你的标记与样式上，而不是覆盖在上面。
+    </p>
+
+    <h3>动画图标</h3>
+    <p>
+      把 Lucide、Hugeicons、Tabler、Phosphor、Heroicons 或你自己的 SVG 变成动画图标，兼容 <code>AnimateIcon</code>
+      与所有触发器（悬停、点按、进入视口、循环、速度）。每个部件都像真实物体那样运动，先顺，再像，始终待在图标网格内；描边、实心、双色、多色与像素风格都适用。
+    </p>
+
+    <h3>手感与力度</h3>
+    <p>
+      “利落”“从容”“弹一点”会稳定映射到同一组数值，“更快”“更弹”是可以重复的档位。没有说明力度时，它会问：<strong>subtle</strong>（默认）、<strong>more</strong>，还是
+      <strong>expressive</strong>。任何弹簧或曲线也可以直接输出成 CSS。
+    </p>
+
+    <h3>复刻与审查</h3>
+    <p>
+      给它链接、视频或 GIF，它会测量动效（什么在动、动了多远、多久、哪条曲线或弹簧），只把动效复制到你的组件上，外观仍然是你的。
+    </p>
+    <p>
+      它基于事实审查现有动效：<code>npx @animate-ui/cli audit</code> 列出项目里所有会动的属性、每个属性对浏览器的开销，以及值得注意的模式（<code>transition: all</code>、ease-in 入场、过长时长、悬停缩放、缺少减少动效路径…）。Skill 再结合元素的使用频率与用途判断，排序优先级，并指出哪些事实其实没问题。 <!-- fs-ignore -->
+    </p>
+
+    <h2 id="how">工作方式</h2>
+    <ol>
+      <li><strong>判断与力度</strong>：组件多久被使用一次决定它的形态——一天开五十次的菜单保持快，罕见的成功可以更有表现力。</li>
+      <li><strong>识别路径</strong>：找到组件的底座，在确认 Animate UI 是否已有现成组件后，选择 CLI、换 import、配方或交互模式。</li>
+      <li><strong>使用 token</strong>：所有值来自 <code>@animate-ui/react/utils/motion</code>，不手写弹簧，保证节奏一致并跟随 tempo。</li>
+      <li><strong>验证</strong>：完成前检查减少动效、键盘路径、可打断性与原点，然后告诉你用了哪条路径、哪个配方、改了哪些默认值。</li>
+    </ol>
+
+    <h2 id="more">延伸阅读</h2>
+    <ul>
+      <li><a href="/docs/installation">安装</a>：配置 <code>@animate-ui/react</code> 与 CLI。</li>
+      <li><a href="/docs/accessibility">无障碍</a>：Animate UI 如何减少动效。</li>
+      <li><a href="https://github.com/imskyleen/animate-ui/tree/main/skills/animate-ui">Skill 源码</a>：指令与参考文件。</li>
+      <li><a href="https://skills.sh">skills.sh</a>：发现并安装 AI 助手技能。</li>
+    </ul>
+
+    <p class="note" style="margin-top:2rem;color:var(--color-muted)">
+      动效规则参考 Emil Kowalski 的实用动画建议，弹簧与时长来自 Animate UI。
+    </p>
+  </div>
+</DocsLayout>

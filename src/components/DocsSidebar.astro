@@ -1,0 +1,107 @@
+---
+import SearchBox from './SearchBox';
+import { docNav, libraryMeta, primitives, searchItems, counts, type LibraryId } from '@/data/docs';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/docs';
+const currentLib = path.startsWith('/docs/primitives/') ? (path.split('/')[3] as LibraryId) : null;
+
+const libOrder: LibraryId[] = ['base-ui', 'radix-ui', 'react-aria', 'animate-ui'];
+const libList = (lib: LibraryId) => primitives.filter((p) => p.lib === lib);
+const isActive = (href: string) => (href === '/docs' ? path === '/docs' : path === href);
+---
+
+<div class="docs-side">
+  <SearchBox client:load items={searchItems} />
+
+  <nav class="side-nav" aria-label="文档目录">
+    <div class="side-block">
+      <p class="side-label">开始</p>
+      <ul class="m-0 grid list-none gap-px p-0">
+        {
+          docNav[0].items.map((item) => (
+            <li>
+              <a href={item.path} class="side-link" aria-current={isActive(item.path) ? 'page' : undefined}>
+                {item.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="side-block">
+      <p class="side-label">
+        原语 <span class="side-count">{counts.primitives}</span>
+      </p>
+      <ul class="m-0 grid list-none gap-px p-0">
+        <li>
+          <a href="/docs/primitives" class="side-link" aria-current={isActive('/docs/primitives') ? 'page' : undefined}>
+            总览
+          </a>
+        </li>
+        {
+          libOrder.map((lib) => (
+            <li>
+              <details class="side-details block" open={currentLib === lib}>
+                <summary class="side-link side-summary">
+                  <span>{libraryMeta[lib].name}</span>
+                  <span class="side-count">{counts.byLib[lib]}</span>
+                </summary>
+                <ul class="side-sublist">
+                  {libList(lib).map((item) => (
+                    <li>
+                      <a
+                        href={item.path}
+                        class="side-sublink"
+                        aria-current={isActive(item.path) ? 'page' : undefined}
+                      >
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="side-block">
+      <p class="side-label">
+        背景 <span class="side-count">{counts.backgrounds}</span>
+      </p>
+      <ul class="m-0 grid list-none gap-px p-0">
+        <li>
+          <a href="/docs/backgrounds" class="side-link" aria-current={isActive('/docs/backgrounds') ? 'page' : undefined}>
+            总览
+          </a>
+        </li>
+        {
+          docNav[2].items.slice(1).map((item) => (
+            <li>
+              <a href={item.path} class="side-link" aria-current={isActive(item.path) ? 'page' : undefined}>
+                {item.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="side-block">
+      <p class="side-label">图标</p>
+      <ul class="m-0 grid list-none gap-px p-0">
+        {
+          docNav[3].items.map((item) => (
+            <li>
+              <a href={item.path} class="side-link" aria-current={isActive(item.path) ? 'page' : undefined}>
+                {item.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+</div>

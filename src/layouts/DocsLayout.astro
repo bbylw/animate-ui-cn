@@ -1,0 +1,105 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import DocsSidebar from '@/components/DocsSidebar.astro';
+import { getAdjacent } from '@/data/docs';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  group: string;
+}
+
+const { title, description, path, group } = Astro.props;
+const { prev, next } = getAdjacent(path);
+---
+
+<Layout title={title} description={description} variant="docs">
+  <div class="docs-frame">
+    <aside class="docs-side-col">
+      <DocsSidebar />
+    </aside>
+
+    <div class="docs-main">
+      <details class="mobile-toc">
+        <summary>目录与搜索</summary>
+        <div class="mobile-toc-body">
+          <DocsSidebar />
+        </div>
+      </details>
+
+      <article class="doc-article" data-doc>
+        <p class="doc-crumb">{group}</p>
+        <header class="doc-head">
+          <h1>{title}</h1>
+          <p class="doc-desc">{description}</p>
+        </header>
+
+        <slot />
+
+        <nav class="doc-pager" aria-label="翻页">
+          {
+            prev ? (
+              <a href={prev.path} class="pager-link">
+                <span class="pager-label">上一篇</span>
+                <span class="pager-title">{prev.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next ? (
+              <a href={next.path} class="pager-link pager-next">
+                <span class="pager-label">下一篇</span>
+                <span class="pager-title">{next.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+        </nav>
+      </article>
+    </div>
+
+    <aside class="docs-toc-col">
+      <div class="docs-toc">
+        <p class="toc-label">本页</p>
+        <ul class="toc-list" data-toc></ul>
+      </div>
+    </aside>
+  </div>
+</Layout>
+
+<script>
+  const article = document.querySelector<HTMLElement>('[data-doc]');
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (article && toc) {
+    const headings = Array.from(article.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+    const items = headings.map((heading) => {
+      const li = document.createElement('li');
+      if (heading.tagName === 'H3') li.className = 'toc-sub';
+      const link = document.createElement('a');
+      link.href = `#${heading.id}`;
+      link.textContent = heading.textContent ?? '';
+      li.append(link);
+      return { li, link, heading };
+    });
+    items.forEach(({ li }) => toc.append(li));
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              items.forEach(({ link }) => link.classList.toggle('is-active', link.hash === `#${id}`));
+            }
+          }
+        },
+        { rootMargin: '-15% 0px -70% 0px' },
+      );
+      headings.forEach((heading) => observer.observe(heading));
+    }
+  }
+</script>
