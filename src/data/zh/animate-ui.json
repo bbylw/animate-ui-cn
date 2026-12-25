@@ -327,5 +327,29 @@
       "元素从 initialScale（默认 0.5）放大到 scale，弹簧 stiffness 200 / damping 20，约 2% 过冲。",
       "以 transform 完成，不影响布局；减少动效下直接呈现。"
     ]
+  },
+  "bottom-navigation": {
+    "desc": "底部导航栏：选中高亮滑向目标项，页面下滚时收成图标或滑出视野，回滚即归位。",
+    "anim": [
+      "高亮以 stiffness 300 / damping 30 的弹簧滑到选中项，同一块高亮面从前一项交给后一项，全程保持不透明。",
+      "按下时项缩到 0.97，使用按钮同款弹簧；scrollBehavior=\"minimize\" 时导航收成图标，标签折叠，附件同步缩小。",
+      "show=\"active\" 时标签随高亮一起展开，新标签从 4px 模糊中长出；减少动效下高亮直接切换、导航直接收起。"
+    ]
+  },
+  "carousel": {
+    "desc": "可拖拽的轮播：离中心越远的幻灯片越小并退到后层，圆点拉伸成胶囊，计数器数字滑动。",
+    "anim": [
+      "开启 scale 后，幻灯片逐帧跟随滚动缩放：选中项原尺寸，两侧依次缩小到 scale 的倍数，并收拢间距。",
+      "CarouselDots 的当前圆点拉伸成跟随滚动的胶囊；CarouselCounter 的数字滑向下一格。",
+      "循环时幻灯片走最近的一侧，画面两侧始终填满；减少动效下保持尺寸，数字直接切换。"
+    ]
+  },
+  "page-transition": {
+    "desc": "基于 View Transitions 的页面切换动效，支持 Next.js、React Router 与 TanStack Router。",
+    "anim": [
+      "旧页面播放退场、新页面播放入场，分别使用 ease.leave 与 ease.out，两个快照都留在页面盒子内。",
+      "方向由 nav-back 与 nav-forward transition type 决定，未标记的导航按前进处理。",
+      "动效短而不可打断，时长 0.3–0.7s；减少动效下全部变为交叉淡入。"
+    ]
   }
 }

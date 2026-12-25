@@ -1,0 +1,126 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import CodeBlock from '@/components/CodeBlock.astro';
+
+const install = `bun add @animate-ui/vue motion-v`;
+const usage = `import { AccordionContent } from 'reka-ui';
+import { AccordionContent } from '@animate-ui/vue/primitives/reka-ui';`;
+const provider = `<script setup lang="ts">
+import { AnimateUIProvider } from '@animate-ui/vue/provider';
+</script>
+
+<template>
+  <AnimateUIProvider :tempo="1.2" check-animation="pop">
+    <slot />
+  </AnimateUIProvider>
+</template>`;
+const custom = `<script setup lang="ts">
+import { motion } from 'motion-v';
+import { spring, useTempoTransition } from '@animate-ui/vue/utils/motion';
+
+const transition = useTempoTransition(() => spring.pop);
+</script>
+
+<template>
+  <motion.span
+    :initial="{ scale: 0.7, opacity: 0 }"
+    :animate="{ scale: 1, opacity: 1 }"
+    :transition="transition"
+  />
+</template>`;
+---
+
+<DocsLayout
+  title="Vue / Reka UI"
+  description="@animate-ui/vue 把 Reka UI 的原语接上 Motion for Vue，API、slots、emits 与无障碍行为保持不变。"
+  path="/docs/vue"
+  group="开始"
+>
+  <div class="doc-prose">
+    <p>
+      从 2.2 起，Animate UI 不只服务 React。 <code>@animate-ui/vue</code> 为 Reka UI 的每一个原语加入
+      Motion for Vue，API 与 Reka UI 完全一致；部件、props、emits、slots、data 属性与无障碍行为都留在原处。
+    </p>
+
+    <h2 id="install">安装</h2>
+    <CodeBlock code={install} lang="bash" label="终端" />
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>包</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>motion-v</td><td>全部组件</td></tr>
+          <tr><td>vue</td><td>全部组件（Vue 3.5）</td></tr>
+          <tr><td>reka-ui</td><td>primitives/reka-ui</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="usage">用法</h2>
+    <p>只改 import 来源，其余代码原样保留：</p>
+    <CodeBlock code={usage} lang="ts" label="accordion.vue" />
+    <p>
+      <code>@animate-ui/vue/primitives/reka-ui</code> 会重新导出 Reka UI
+      的其他内容（<code>Primitive</code>、<code>Label</code>、<code>useForwardPropsEmits</code>、全部 props
+      类型…），所以混合了动画与非动画部件的 import 仍然可用，<code>defineProps&lt;AccordionItemProps&gt;()</code>
+      也不需要改。
+    </p>
+
+    <h2 id="entries">入口</h2>
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>import</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>@animate-ui/vue/primitives/reka-ui</td><td>Reka UI 原语，带动效，并重新导出 Reka UI 其余内容</td></tr>
+          <tr><td>@animate-ui/vue/primitives/reka-ui/&lt;name&gt;</td><td>单个原语的部件（accordion、switch…）</td></tr>
+          <tr><td>@animate-ui/vue/provider</td><td>AnimateUIProvider</td></tr>
+          <tr><td>@animate-ui/vue/utils/motion</td><td>动效 token 与减少动效辅助函数</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="customize">自定义</h2>
+    <h3>节奏与勾选</h3>
+    <p><code>AnimateUIProvider</code> 是可选的；不包时使用默认值。</p>
+    <CodeBlock code={provider} lang="vue" label="App.vue" />
+    <div class="table-wrap">
+      <table class="doc-table">
+        <thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>tempo</td><td>number</td><td>1</td><td>乘到每个时长与弹簧上，0.8 更利落，1.2 更从容。</td></tr>
+          <tr><td>check-animation</td><td>'draw' | 'pop'</td><td>'draw'</td><td>勾选是画出来还是弹出来。</td></tr>
+          <tr><td>reducedMotion</td><td>'user' | 'never' | 'always'</td><td>'user'</td><td>跟随系统、永不禁用、或始终减少。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>单个动画</h3>
+    <p>
+      带动效的部件接受 <code>transition</code> 与 <code>exit-transition</code> 两个可选属性（Motion for Vue 的
+      transition），用来单独改时长与曲线：
+    </p>
+    <CodeBlock
+      code={`<AccordionContent\n  :transition="{ type: 'spring', stiffness: 300, damping: 30 }"\n/>`}
+      lang="vue"
+      label="accordion.vue"
+    />
+
+    <h3>你自己的组件</h3>
+    <p>每个原语使用的 token 都导出了，可以用同样的方式给自定义组件接上动效：</p>
+    <CodeBlock code={custom} lang="vue" label="Badge.vue" />
+    <p><code>useTempoTransition</code> 会应用 Provider 的 tempo，让自定义动效与整站节奏一致。</p>
+
+    <h2 id="more">更多</h2>
+    <p>
+      Vue 的逐组件文档目前在上游站提供。原语列表、安装命令与 API 与 Reka UI
+      一一对应；本站的 React 原语目录可以对照部件名称与动效说明。完整的 Vue 页面索引见
+      <a href="https://animate-ui.com/docs/vue/primitives" rel="noreferrer">官方 Vue 文档</a>。
+    </p>
+    <p>
+      无障碍、减少动效与键盘路径的工作方式与 React 相同，详见<a href="/docs/accessibility">无障碍</a>。
+    </p>
+
+    <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
+      对应官方文档 2026-12-21 版本；React 2.5.2 / Vue 2.4.7。
+    </p>
+  </div>
+</DocsLayout>

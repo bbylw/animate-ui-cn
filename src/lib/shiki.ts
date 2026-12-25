@@ -2,7 +2,7 @@ import { createHighlighter, type Highlighter } from 'shiki';
 
 let highlighterPromise: Promise<Highlighter> | null = null;
 
-const langs = ['tsx', 'jsx', 'ts', 'js', 'bash', 'json', 'css', 'html', 'md', 'txt'];
+const langs = ['tsx', 'jsx', 'ts', 'js', 'vue', 'bash', 'json', 'css', 'html', 'md', 'txt'];
 
 export function getHighlighter() {
   if (!highlighterPromise) {

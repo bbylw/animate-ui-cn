@@ -9,9 +9,12 @@ type Item = {
   lib: string;
 };
 
-export default function SearchBox({ items }: { items: Item[] }) {
+export default function SearchBox({ items, idPrefix = 'doc' }: { items: Item[]; idPrefix?: string }) {
+  const inputId = `${idPrefix}-search`;
+  const listId = `${idPrefix}-search-results`;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo(() => {
@@ -43,26 +46,67 @@ export default function SearchBox({ items }: { items: Item[] }) {
   }, [items, query]);
 
   React.useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         inputRef.current?.focus();
+        setOpen(true);
       }
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        inputRef.current?.blur();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const go = (path: string) => {
+    window.location.href = path;
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!matches.length) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => (index + 1) % matches.length);
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => (index - 1 + matches.length) % matches.length);
+    }
+    if (event.key === 'Enter' && open) {
+      event.preventDefault();
+      go(matches[activeIndex]?.path ?? matches[0].path);
+    }
+  };
+
+  const showPop = open && query.trim().length > 0;
+
   return (
-    <div className="relative">
-      <label className="sr-only" htmlFor="doc-search">
+    <div className="side-search-wrap">
+      <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4 4" />
+      </svg>
+      <label className="sr-only" htmlFor={inputId}>
         搜索文档
       </label>
       <input
         ref={inputRef}
-        id="doc-search"
+        id={inputId}
         type="search"
+        role="combobox"
+        aria-expanded={showPop}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={showPop && matches[activeIndex] ? `${idPrefix}-search-option-${activeIndex}` : undefined}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -70,37 +114,36 @@ export default function SearchBox({ items }: { items: Item[] }) {
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => window.setTimeout(() => setOpen(false), 140)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && matches[0]) window.location.href = matches[0].path;
-        }}
-        placeholder="搜索组件"
+        onKeyDown={handleKeyDown}
+        placeholder="搜索组件、背景、图标"
         autoComplete="off"
-        className="side-search pr-12"
+        className="side-search"
       />
-      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[0.6875rem] text-[#77776f]">
-        {matches.length > 0 ? `${matches.length} 条` : '⌘K'}
-      </span>
+      <span className="search-kbd">{matches.length > 0 ? `${matches.length} 条` : '⌘K'}</span>
 
-      {open && query.trim() && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-[52vh] overflow-y-auto border border-[#dedcd3] bg-paper p-1 text-soot">
+      {showPop && (
+        <div className="search-pop" id={listId} role="listbox" onMouseDown={(event) => event.preventDefault()}>
           {matches.length === 0 ? (
-            <p className="px-2 py-3 text-[0.8125rem] text-[#66665f]">
-              没有匹配项，试试 dialog、toast 或背景。
-            </p>
+            <p className="search-pop-empty">没有匹配项。试试 dialog、carousel、背景，或图标的英文名。</p>
           ) : (
-            matches.map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                className="block px-2 py-1.5 transition-colors hover:bg-lime"
-              >
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="text-[0.875rem] font-medium">{item.title}</span>
-                  <span className="shrink-0 text-[0.75rem] text-[#66665f]">{item.group}</span>
-                </span>
-                <span className="mt-0.5 block truncate text-[0.8125rem] text-[#66665f]">{item.desc}</span>
-              </a>
-            ))
+            <>
+              {matches.map((item, index) => (
+                <a
+                  key={`${item.path}-${index}`}
+                  id={`${idPrefix}-search-option-${index}`}
+                  href={item.path}
+                  role="option"
+                  aria-selected={activeIndex === index}
+                  className={`search-result${activeIndex === index ? ' is-active' : ''}`}
+                  onMouseEnter={() => setActiveIndex(index)}
+                >
+                  <span className="search-result-title">{item.title}</span>
+                  <span className="search-result-group">{item.group}</span>
+                  <span className="search-result-desc">{item.desc}</span>
+                </a>
+              ))}
+              <p className="search-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</p>
+            </>
           )}
         </div>
       )}

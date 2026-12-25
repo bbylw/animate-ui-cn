@@ -2,6 +2,11 @@
 import SearchBox from './SearchBox';
 import { docNav, libraryMeta, primitives, searchItems, counts, type LibraryId } from '@/data/docs';
 
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = 'side' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/docs';
 const currentLib = path.startsWith('/docs/primitives/') ? (path.split('/')[3] as LibraryId) : null;
 
@@ -11,11 +16,11 @@ const isActive = (href: string) => (href === '/docs' ? path === '/docs' : path =
 ---
 
 <div class="docs-side">
-  <SearchBox client:load items={searchItems} />
+  <SearchBox client:load items={searchItems} idPrefix={idPrefix} />
 
   <nav class="side-nav" aria-label="文档目录">
     <div class="side-block">
-      <p class="side-label">开始</p>
+      <p class="side-label">开始 <span class="side-count">{docNav[0].items.length}</span></p>
       <ul class="m-0 grid list-none gap-px p-0">
         {
           docNav[0].items.map((item) => (
@@ -90,7 +95,7 @@ const isActive = (href: string) => (href === '/docs' ? path === '/docs' : path =
     </div>
 
     <div class="side-block">
-      <p class="side-label">图标</p>
+      <p class="side-label">图标 <span class="side-count">2 套</span></p>
       <ul class="m-0 grid list-none gap-px p-0">
         {
           docNav[3].items.map((item) => (

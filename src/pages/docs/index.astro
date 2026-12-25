@@ -10,7 +10,7 @@ const after = `import { Accordion as AccordionPrimitive } from
 
 <DocsLayout
   title="简介"
-  description="为 Radix UI、Base UI 与 React Aria 提供带动效的即插即用原语，基于 Motion 构建。"
+  description="为 Radix UI、Base UI、React Aria 与 Reka UI 提供带动效的即插即用原语，基于 Motion 构建。"
   path="/docs"
   group="文档"
 >
@@ -55,8 +55,8 @@ const after = `import { Accordion as AccordionPrimitive } from
 
     <h2 id="libraries">三套底座，一套动效</h2>
     <p>
-      Animate UI 支持 {counts.libraries} 套 shadcn/ui 的底座，外加一批自有原语：{counts.primitives} 个原语、{counts.backgrounds}
-      个背景、2 套动画图标库。每一页都标注了对应的库，切换库时组件结构不变，只换 import 路径。
+      Animate UI 支持 Radix UI、Base UI、React Aria 三套 shadcn/ui 底座与 Vue 侧的 Reka UI，外加一批自有原语：{counts.primitives} 个原语、{counts.backgrounds}
+      个背景、2 套动画图标库。每一页都标注了对应的库，切换库时组件结构不变，只换 import 路径。Vue 项目见 <a href="/docs/vue">Vue / Reka UI</a>。
     </p>
 
     <div class="lib-list">
@@ -78,7 +78,7 @@ const after = `import { Accordion as AccordionPrimitive } from
     </p>
 
     <p class="note" style="margin-top:2.5rem;color:var(--color-muted)">
-      本站为非官方中文文档，内容译自 animate-ui.com，对应 2026-10-18 版本；组件与文案版权归原作者 Skyleen 所有。
+      本站为非官方中文文档，内容译自 animate-ui.com，对应 2026-12-21 版本；组件与文案版权归原作者 Skyleen 所有。
     </p>
   </div>
 </DocsLayout>
@@ -86,8 +86,9 @@ const after = `import { Accordion as AccordionPrimitive } from
 <style>
   .swap-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    min-width: 0;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
     margin-top: 2rem;
   }
 
@@ -95,6 +96,10 @@ const after = `import { Accordion as AccordionPrimitive } from
     .swap-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  .swap-grid > div {
+    min-width: 0;
   }
 
   .swap-label {

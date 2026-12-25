@@ -1,0 +1,83 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class:list={['site-footer', compact && 'is-compact']}>
+  <div class="shell footer-inner">
+    <div class="footer-top" data-reveal>
+      <div>
+        <p class="footer-kicker">Animate UI / 中文文档</p>
+        <p class="footer-line">让每一次交互，<br />都有来处与去处。</p>
+      </div>
+      <a class="footer-cta press" href="/docs/installation">开始安装</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <p class="footer-col-title">文档</p>
+        <a href="/docs">简介</a>
+        <a href="/docs/installation">安装</a>
+        <a href="/docs/cli">CLI</a>
+        <a href="/docs/primitives">原语目录</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">资源</p>
+        <a href="/docs/backgrounds">背景</a>
+        <a href="/docs/icons">动画图标</a>
+        <a href="/docs/skills">Skills</a>
+        <a href="/docs/vue">Vue / Reka UI</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">项目</p>
+        <a href="https://github.com/imskyleen/animate-ui" rel="noreferrer">GitHub</a>
+        <a href="/docs/changelog">更新日志</a>
+        <a href="https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md" rel="noreferrer">许可证</a>
+        <a href="/docs/accessibility">无障碍</a>
+      </div>
+      <div class="footer-col footer-status">
+        <p class="footer-col-title">状态</p>
+        <span>北京时间</span>
+        <strong class="footer-clock" data-clock>--:--</strong>
+        <span class="footer-note">React 2.5.2 · Vue 2.4.7</span>
+      </div>
+    </div>
+
+    <div class="footer-wordmark" aria-hidden="true">Animate UI</div>
+
+    <div class="footer-bottom">
+      <span>非官方中文文档 · 内容译自 animate-ui.com</span>
+      <span>MIT + Commons Clause · {year}</span>
+      <a href="https://github.com/bbylw/animate-ui-cn" rel="noreferrer">本站源码</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  const tick = () => {
+    if (!clock) return;
+    clock.textContent = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  };
+  tick();
+  window.setInterval(tick, 30000);
+</script>
+
+<style>
+  .site-footer.is-compact .footer-top {
+    padding-bottom: 2.5rem;
+  }
+
+  .site-footer.is-compact .footer-wordmark {
+    font-size: clamp(3.8rem, 10.5vw, 9rem);
+  }
+</style>

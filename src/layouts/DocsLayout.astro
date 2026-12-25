@@ -15,16 +15,16 @@ const { prev, next } = getAdjacent(path);
 ---
 
 <Layout title={title} description={description} variant="docs">
-  <div class="docs-frame">
+  <div class="shell docs-frame">
     <aside class="docs-side-col">
-      <DocsSidebar />
+      <DocsSidebar idPrefix="side" />
     </aside>
 
     <div class="docs-main">
       <details class="mobile-toc">
         <summary>目录与搜索</summary>
         <div class="mobile-toc-body">
-          <DocsSidebar />
+          <DocsSidebar idPrefix="mobile" />
         </div>
       </details>
 
@@ -81,7 +81,7 @@ const { prev, next } = getAdjacent(path);
       if (heading.tagName === 'H3') li.className = 'toc-sub';
       const link = document.createElement('a');
       link.href = `#${heading.id}`;
-      link.textContent = heading.textContent ?? '';
+      link.textContent = heading.dataset.tocLabel ?? heading.textContent ?? '';
       li.append(link);
       return { li, link, heading };
     });

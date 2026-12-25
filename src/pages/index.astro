@@ -1,8 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import HeroFragment from '@/components/HeroFragment';
-import BigSwitch from '@/components/BigSwitch';
-import PinnedFlow from '@/components/PinnedFlow';
+import MotionConsole from '@/components/MotionConsole';
+import InstallSequence from '@/components/InstallSequence';
 import InstallPanel from '@/components/InstallPanel';
 import { counts } from '@/data/docs';
 import icons from '@/data/icons.json';
@@ -13,202 +12,326 @@ const faqs = [
     a: '不冲突。Animate UI 不复制你的组件，只把组件依赖的 primitive 换成带动效的版本；结构、类名与 API 都留在原处，CLI 通过 components.json 找到它们。',
   },
   {
-    q: '必须用 Tailwind 吗？',
+    q: '必须使用 Tailwind 吗？',
     a: '不必须。原语只负责行为、无障碍与动效，样式仍然是你自己的。文档里的类名只是示例，换成 CSS Modules 或原生 CSS 一样工作。',
   },
   {
     q: '支持 React 18 吗？',
-    a: '要求 React 19。motion 14 是 peer 依赖，三套底座（radix-ui、@base-ui/react、react-aria-components）也需要各自安装。',
+    a: '要求 React 19。motion 14 或 15 是 peer 依赖，三套底座（radix-ui、@base-ui/react、react-aria-components）也需要各自安装。',
+  },
+  {
+    q: 'Vue 项目可以用吗？',
+    a: '可以。2.2 起提供 @animate-ui/vue，为 Reka UI 的原语接入 Motion for Vue；API、slots、emits 与无障碍行为保持 Reka UI 的写法。',
   },
   {
     q: '会让包变大吗？',
-    a: 'CLI 只修改现有文件，不复制组件代码。体积主要来自 motion 14 与你在用的那套底座；没有用到的原语不会进入构建。',
+    a: 'CLI 只修改现有文件，不复制组件代码。体积主要来自 motion 与你在用的那套底座；没有 import 的原语不会进入构建。',
   },
   {
     q: '减少动效怎么处理？',
     a: '默认跟随 prefers-reduced-motion：去掉位移与缩放，保留淡入和状态变化。也可以在 AnimateUIProvider 上用 reducedMotion 覆盖全局选择。',
   },
-  {
-    q: '从 v1 怎么迁移？',
-    a: '运行 bunx @animate-ui/cli@latest migrate。它先改能自动处理的 import，再列出需要手动处理的文件与行号，最后才询问是否删除不再被引用的 v1 文件。',
-  },
 ];
 
 const libraries = [
-  { name: 'Animate UI', value: counts.byLib['animate-ui'] },
-  { name: 'Base UI', value: counts.byLib['base-ui'] },
-  { name: 'Radix UI', value: counts.byLib['radix-ui'] },
-  { name: 'React Aria', value: counts.byLib['react-aria'] },
+  {
+    id: 'radix-ui',
+    name: 'Radix UI',
+    count: counts.byLib['radix-ui'],
+    desc: '最成熟的 headless 原语库，shadcn/ui 的默认底座。API 稳定，生态最大。',
+  },
+  {
+    id: 'base-ui',
+    name: 'Base UI',
+    count: counts.byLib['base-ui'],
+    desc: 'shadcn/ui 的新底座，无样式、可组合，状态与无障碍交给 Base UI。',
+  },
+  {
+    id: 'react-aria',
+    name: 'React Aria',
+    count: counts.byLib['react-aria'],
+    desc: 'Adobe 出品，交互与无障碍覆盖最细，适合复杂表单与国际化场景。',
+  },
+  {
+    id: 'animate-ui',
+    name: 'Animate UI',
+    count: counts.byLib['animate-ui'],
+    desc: '不属于任何底座的自有原语：文字、按钮、光标、背景与效果。',
+  },
 ];
 
-const peak = Math.max(...libraries.map((item) => item.value));
+const ticker = [
+  'RADIX UI',
+  'BASE UI',
+  'REACT ARIA',
+  'REKA UI',
+  'MOTION 15',
+  'SHADCN/UI',
+  'SPRING / TWEEN',
+  'REDUCED MOTION',
+];
 const iconCount = icons.lucide.length + icons.hugeicons.length;
 ---
 
 <Layout title="Animate UI 中文文档" variant="home">
-  <section class="hero">
-    <div class="shell">
-      <div class="hero-copy">
-        <h1 class="hero-title">
-          <span>换一行 import</span>
-          <span class="hero-title-lime">组件就开始动</span>
-        </h1>
-        <p class="hero-support">
-          Animate UI 把 Radix UI、Base UI、React Aria 的底座原语换成带动效的版本。结构、样式、API 都不变，包括你正在用的 shadcn/ui 组件。
+  <section class="home-hero">
+    <div class="shell hero-shell">
+      <div class="hero-intro">
+        <p class="hero-eyebrow">
+          <span class="live-dot" aria-hidden="true" />
+          <span>Animate UI / v2.5.2</span>
+          <span class="sep">·</span>
+          <span>Motion primitives</span>
         </p>
+
+        <h1 class="hero-display">
+          <span>让原语，</span>
+          <span class="display-serif">先动起来<span class="display-dot">。</span></span>
+        </h1>
+
+        <p class="hero-lede">
+          Animate UI 把 Radix UI、Base UI、React Aria 与 Reka UI 的底层原语换成带动效的版本。
+          你的 shadcn/ui 组件不用重写——<strong>结构、样式、API，一行都不改。</strong>
+        </p>
+
         <div class="hero-actions">
-          <a href="/docs/installation" class="hero-cta press">开始安装</a>
-          <a href="/docs/primitives" class="hero-link">浏览 {counts.primitives} 个原语</a>
+          <a href="/docs/installation" class="btn-primary press">开始安装</a>
+          <a href="/docs/primitives" class="btn-text">浏览 {counts.primitives} 个原语</a>
         </div>
 
-        <pre class="hero-diff" aria-label="import 替换示例"><span class="dim">// components/ui/dialog.tsx</span>
-<span class="del">- import {'{ Dialog }'} from 'radix-ui';</span>
-<span class="add">+ import {'{ Dialog }'} from '@animate-ui/react/primitives/radix-ui';</span></pre>
+        <div class="hero-meta" aria-label="项目数据">
+          <span><strong>{counts.primitives}</strong> React 原语</span>
+          <span><strong>{counts.ownPrimitives}</strong> 自有原语</span>
+          <span><strong>{counts.vuePrimitives}</strong> Vue 原语</span>
+          <span><strong>{counts.backgrounds}</strong> 背景</span>
+        </div>
+      </div>
 
-        <nav class="hero-libs" aria-label="底座">
-          <a href="/docs/primitives#base-ui">Base UI</a>
-          <a href="/docs/primitives#radix-ui">Radix UI</a>
-          <a href="/docs/primitives#react-aria">React Aria</a>
-          <a href="/docs/primitives#animate-ui">Animate UI 自有</a>
-        </nav>
-
-        <p class="hero-note">三套底座加一套自有原语，共用同一组弹簧、时长与减少动效策略。</p>
+      <div class="hero-console-wrap" data-reveal>
+        <MotionConsole client:load />
       </div>
     </div>
 
-    <div class="hero-spec">
-      <div><strong>{counts.libraries}</strong><span>套底座</span></div>
-      <div><strong>{counts.primitives}</strong><span>个原语</span></div>
-      <div><strong>{iconCount}</strong><span>个动画图标</span></div>
+    <div class="shell hero-footline">
+      <span>真实组件，不是截图 · 键盘可达 · 尊重减少动效</span>
+      <em>Spring, not spectacle.</em>
     </div>
-
-    <div class="hero-stage">
-      <div class="hero-fragment">
-        <HeroFragment client:load />
-      </div>
-      <div class="stage-note">
-        <span>真实组件，不是截图</span>
-        <span>键盘可达</span>
-        <span>尊重减少动效</span>
-      </div>
-    </div>
-
   </section>
 
-  <BigSwitch client:visible />
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {[0, 1].map(() => (
+        <div class="ticker-group">
+          {ticker.map((item) => (
+            <>
+              <span>{item}</span>
+              <i />
+            </>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
 
-  <PinnedFlow client:visible />
+  <section class="thesis" id="thesis" aria-labelledby="thesis-title">
+    <div class="shell">
+      <div class="thesis-grid">
+        <div data-reveal>
+          <p class="section-kicker">01 / Thesis</p>
+          <h2 class="thesis-title" id="thesis-title">
+            <span>组件是你的。</span>
+            <span class="serif">动效，是原语的。</span>
+          </h2>
+          <p class="thesis-copy">
+            Animate UI 动的是组件底下的 primitive，不是组件本身。它不接管你的样式，也不要求换一套组件；
+            只把行为与动效放到更底层，让同一套节奏穿过整个界面。
+          </p>
+        </div>
 
-  <section class="bars-section" aria-labelledby="bars-title">
-    <div class="shell bars-head" data-reveal>
-      <div>
-        <h2 id="bars-title">{counts.primitives}</h2>
-        <p class="bars-claim">个原语，四套底座</p>
+        <div class="diff-card" data-reveal style="--delay:80ms">
+          <div class="diff-head">
+            <span>components/ui/dialog.tsx</span>
+            <span>import diff</span>
+          </div>
+          <div class="diff-body">
+            <div class="diff-line is-del">
+              <span class="diff-sign">−</span>
+              <code><span class="tok-key">import</span> {'{ Dialog }'} <span class="tok-key">from</span> <span class="tok-str">'radix-ui'</span>;</code>
+            </div>
+            <div class="diff-line is-add">
+              <span class="diff-sign">+</span>
+              <code><span class="tok-key">import</span> {'{ Dialog }'} <span class="tok-key">from</span> <span class="tok-str">'@animate-ui/react/primitives/radix-ui'</span>;</code>
+            </div>
+          </div>
+          <div class="diff-foot">
+            <span><strong>1</strong> 行改动</span>
+            <span>0 个组件被复制</span>
+          </div>
+        </div>
       </div>
-      <p class="bars-note">
+
+      <div class="rules">
+        <div class="rule" data-reveal>
+          <span class="rule-num">01</span>
+          <h3>API 原样保留</h3>
+          <p>部件、props、data 属性与无障碍行为，仍然是那个库的写法。</p>
+        </div>
+        <div class="rule" data-reveal style="--delay:60ms">
+          <span class="rule-num">02</span>
+          <h3>只动合成层</h3>
+          <p>优先 transform 与 opacity，不触发布局；动画随时可以从当前位置被打断。</p>
+        </div>
+        <div class="rule" data-reveal style="--delay:120ms">
+          <span class="rule-num">03</span>
+          <h3>默认尊重减少动效</h3>
+          <p>系统开启减少动效后，位移与循环停止，状态变化仍然清楚。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="shell">
+      <div class="catalog-head" data-reveal>
+        <div>
+          <p class="section-kicker">02 / Index</p>
+          <h2 class="catalog-title" id="catalog-title">
+            四套来源，<br /><span>一套节奏。</span>
+          </h2>
+        </div>
+        <p class="catalog-note">
+          从同一组弹簧、时长与减少动效策略出发。换库只换 import，不换你写组件的方式。
+        </p>
+      </div>
+
+      <div class="catalog-list">
+        {libraries.map((library, index) => (
+          <a
+            href={`/docs/primitives#${library.id}`}
+            class="catalog-row"
+            data-reveal
+            style={`--delay:${index * 45}ms`}
+          >
+            <span class="catalog-index">0{index + 1}</span>
+            <span>
+              <span class="catalog-name">{library.name}</span>
+              <span class="catalog-desc">{library.desc}</span>
+            </span>
+            <span class="catalog-count">{library.count}</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="catalog-stats">
+        <span><strong>{counts.primitives}</strong> 个 React 原语</span>
+        <span><strong>{counts.vuePrimitives}</strong> 个 Vue 原语</span>
         <span><strong>{counts.backgrounds}</strong> 个背景</span>
         <span><strong>{iconCount}</strong> 个动画图标</span>
-        <span><strong>149</strong> 页中文文档</span>
-      </p>
-    </div>
-    <div class="bars" aria-label="各底座的原语数量">
-      {
-        libraries.map((item) => (
-          <div
-            class:list={['bar', item.value === peak && 'is-lead']}
-            data-reveal
-            style={`height:${Math.round((item.value / peak) * 100)}%`}
-            title={`${item.name}：${item.value} 个原语`}
-          >
-            <span class="bar-value">{item.value}</span>
-            <span class="bar-name">{item.name}</span>
-          </div>
-        ))
-      }
+        <span><strong>{counts.pages}</strong> 页中文文档</span>
+      </div>
     </div>
   </section>
 
-  <section class="faq-section" aria-labelledby="faq-title">
+  <section class="sequence" id="install" aria-labelledby="sequence-title">
+    <div class="shell">
+      <div class="sequence-intro" data-reveal>
+        <p class="section-kicker">03 / Install</p>
+        <h2 id="sequence-title" class="sequence-title">三步，接上。</h2>
+      </div>
+      <InstallSequence client:visible />
+    </div>
+  </section>
+
+  <section class="ai-band" id="ai" aria-labelledby="ai-title">
+    <div class="shell ai-grid">
+      <div data-reveal>
+        <p class="section-kicker">04 / Agent</p>
+        <h2 class="ai-title" id="ai-title">让 AI 也懂这套节奏。</h2>
+        <p class="ai-copy">
+          安装 Animate UI Skill，Claude Code、Cursor 或 Codex 就会知道何时跑 CLI、怎样换 import，
+          以及如何用同一组 token 给自定义组件接上动效。
+        </p>
+        <div class="ai-command">
+          <code>bunx skills add imskyleen/animate-ui</code>
+          <button type="button" class="copy-small" data-copy-text="bunx skills add imskyleen/animate-ui">复制</button>
+        </div>
+        <div class="ai-foot">
+          <span>安装到当前项目</span>
+          <span>加 -g 安装到所有项目</span>
+          <span>skills.sh</span>
+        </div>
+      </div>
+
+      <div data-reveal style="--delay:90ms">
+        <div class="ai-prompts">
+          <div class="ai-prompt"><span>01</span><p>“给我的 shadcn dialog 和 dropdown menu 加动效。”</p></div>
+          <div class="ai-prompt"><span>02</span><p>“我添加或删除待办时，让列表动起来。”</p></div>
+          <div class="ai-prompt"><span>03</span><p>“把菜单的手感调利落一点，别改我的样式。”</p></div>
+          <div class="ai-prompt"><span>04</span><p>“审查这个项目里的动画：哪里慢、哪里卡？”</p></div>
+        </div>
+        <p class="ai-foot">它读取 components.json、package.json 与组件 import，判断该走 CLI、换 import，还是用配方实现。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="shell faq-grid">
-      <div class="faq-head">
-        <h2 id="faq-title">常见问题</h2>
-        <p>替换、体积与迁移。</p>
+      <div class="faq-head" data-reveal>
+        <p class="section-kicker">05 / FAQ</p>
+        <h2 class="faq-title" id="faq-title">常见问题</h2>
+        <p>替换、底座、包体积与迁移。</p>
       </div>
-      <div class="faq-list" data-ui="">
-        {
-          faqs.map((item, index) => (
-            <details class="faq-tile" name="faq" open={index === 0} data-reveal style={`--delay:${index * 40}ms`}>
-              <summary>
-                {item.q}
-                <span class="faq-plus" aria-hidden="true" />
-              </summary>
-              <div class="faq-answer">{item.a}</div>
-            </details>
-          ))
-        }
+
+      <div class="faq-list" data-reveal>
+        {faqs.map((item, index) => (
+          <details class="faq-tile" name="faq" open={index === 0}>
+            <summary>
+              {item.q}
+              <span class="faq-plus" aria-hidden="true" />
+            </summary>
+            <div class="faq-answer">{item.a}</div>
+          </details>
+        ))}
       </div>
     </div>
   </section>
 
-  <section class="cta" aria-labelledby="cta-title">
+  <section class="cta" id="get-started" aria-labelledby="cta-title">
     <div class="shell cta-grid">
       <div data-reveal>
-        <h2 id="cta-title" class="cta-line">
-          <span>装一次，</span>
-          <span>全都动</span>
+        <p class="section-kicker">06 / Start</p>
+        <h2 class="cta-title" id="cta-title">
+          现在，<br /><span>让它动起来。</span>
         </h2>
         <p class="cta-desc">
           复制两条命令，在项目根目录执行。CLI 会处理所有已安装的 shadcn/ui 组件，再把改动逐项列给你。
         </p>
+        <p class="cta-note">Node.js 22.12+ · React 19 · Motion 14 / 15</p>
       </div>
-      <div data-reveal style="--delay:80ms"><InstallPanel client:visible /></div>
+      <div data-reveal style="--delay:80ms">
+        <InstallPanel client:visible />
+      </div>
     </div>
   </section>
-
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <nav class="f-tile f-nav" data-reveal aria-label="页脚导航">
-        <a href="/docs">文档</a>
-        <a href="/docs/primitives">原语</a>
-        <a href="/docs/backgrounds">背景</a>
-        <a href="/docs/icons">图标</a>
-        <a href="/docs/changelog">更新日志</a>
-      </nav>
-
-      <div class="f-tile f-time" data-reveal>
-        <span>北京时间</span>
-        <strong data-clock>--:--</strong>
-        <span>2026</span>
-      </div>
-
-      <div class="f-tile f-contact" data-reveal>
-        <span>源码与问题</span>
-        <a href="https://github.com/imskyleen/animate-ui" rel="noreferrer">github.com/imskyleen/animate-ui</a>
-        <span>MIT + Commons Clause</span>
-      </div>
-
-      <a class="f-tile f-invite" data-reveal href="/docs/installation">
-        从安装开始
-        <small>两条命令，接上你现有的组件。</small>
-      </a>
-
-      <div class="f-tile f-wordmark" data-reveal>Animate UI</div>
-
-    </div>
-  </footer>
-
-  <script is:inline>
-    const clock = document.querySelector('[data-clock]');
-    const tick = () => {
-      if (!clock) return;
-      clock.textContent = new Intl.DateTimeFormat('zh-CN', {
-        timeZone: 'Asia/Shanghai',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(new Date());
-    };
-    tick();
-    window.setInterval(tick, 30000);
-  </script>
 </Layout>
+
+<style>
+  .sequence-intro {
+    display: block;
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .sequence-title {
+    margin-top: 1.1rem;
+    font-size: clamp(2.8rem, 1.5rem + 4.2vw, 5.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+  }
+
+  @media (max-width: 720px) {
+    .sequence-intro {
+      padding-bottom: 1.3rem;
+    }
+  }
+</style>

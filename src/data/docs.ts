@@ -63,10 +63,13 @@ export const libraryMeta: Record<
 };
 
 export const registryPrimitives: Record<string, string> = {
+  'bottom-navigation': 'components-bottom-navigation',
+  'carousel': 'components-carousel',
   'code-block': 'components-code-block',
   'flip-button': 'buttons-flip',
   'github-stars-button': 'buttons-github-stars',
   'liquid-button': 'buttons-liquid',
+  'page-transition': 'components-page-transition',
   'theme-toggler-button': 'buttons-theme-toggler',
 };
 
@@ -88,6 +91,12 @@ export type Primitive = {
 function buildInstall(lib: LibraryId, name: string): string[] {
   if (lib === 'animate-ui') {
     const registry = registryPrimitives[name];
+    if (name === 'carousel') {
+      return [
+        'bun add @animate-ui/react motion embla-carousel-react',
+        'bunx shadcn@latest add @animate-ui/components-carousel',
+      ];
+    }
     return registry
       ? ['bun add @animate-ui/react motion', `bunx shadcn@latest add @animate-ui/${registry}`]
       : ['bun add @animate-ui/react motion'];
@@ -160,11 +169,17 @@ export const backgrounds: Background[] = Object.entries(raw)
   })
   .sort((a, b) => a.title.localeCompare(b.title));
 
+const vuePrimitiveKeys = Object.keys(raw).filter(
+  (slug) => slug.startsWith('vue/primitives/') && !slug.endsWith('/index'),
+);
+
 export const counts = {
   primitives: primitives.length,
   libraries: libOrder.length,
   backgrounds: backgrounds.length,
   ownPrimitives: primitives.filter((p) => p.lib === 'animate-ui').length,
+  vuePrimitives: vuePrimitiveKeys.length,
+  pages: 15 + primitives.length + backgrounds.length,
   byLib: Object.fromEntries(libOrder.map((lib) => [lib, primitives.filter((p) => p.lib === lib).length])) as Record<
     LibraryId,
     number
@@ -186,6 +201,13 @@ export const searchItems = [
     group: '背景',
     lib: 'animate-ui' as LibraryId,
   })),
+  {
+    title: 'Vue / Reka UI',
+    desc: '@animate-ui/vue 把 Reka UI 的原语接上 Motion for Vue，API、slots 与 emits 保持不变。',
+    path: '/docs/vue',
+    group: '开始',
+    lib: 'animate-ui' as LibraryId,
+  },
 ];
 
 export const docNav = [
@@ -196,6 +218,7 @@ export const docNav = [
       { title: '安装', path: '/docs/installation' },
       { title: 'CLI', path: '/docs/cli' },
       { title: '@animate-ui/react', path: '/docs/react' },
+      { title: 'Vue / Reka UI', path: '/docs/vue' },
       { title: 'Skills', path: '/docs/skills' },
       { title: 'MCP', path: '/docs/mcp' },
       { title: '无障碍', path: '/docs/accessibility' },

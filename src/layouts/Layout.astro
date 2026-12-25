@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -11,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Animate UI 中文文档：把 Radix UI、Base UI、React Aria 的底座原语换成带动效的版本，你的 shadcn/ui 组件结构、样式与 API 全部保持不变。',
+  description = 'Animate UI 中文文档：把 Radix UI、Base UI、React Aria 与 Reka UI 的底座原语换成带动效的版本，你的 shadcn/ui 组件结构、样式与 API 全部保持不变。',
   variant = 'docs',
   bodyClass = '',
 } = Astro.props;
@@ -30,18 +31,19 @@ const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0f0f0f" />
+    <meta property="og:image" content="https://animate-ui.com/og-image.png" />
+    <meta name="theme-color" content="#efeee8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       document.documentElement.classList.add('js-ready');
     </script>
   </head>
-  <body class={bodyClass}>
+  <body class:list={[`variant-${variant}`, bodyClass]}>
     <SiteHeader variant={variant} />
     <main id="main">
       <slot />
     </main>
-    <slot name="footer" />
+    <SiteFooter compact={variant === 'docs'} />
 
     <script>
       const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
@@ -61,6 +63,22 @@ const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI
       } else {
         revealables.forEach((el) => el.classList.add('is-in'));
       }
+
+      document.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement)?.closest<HTMLButtonElement>('[data-copy-text]');
+        if (!button) return;
+        const text = button.dataset.copyText ?? '';
+        const previous = button.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = '已复制';
+          window.setTimeout(() => {
+            button.textContent = previous;
+          }, 1600);
+        } catch {
+          button.textContent = '请手动复制';
+        }
+      });
     </script>
   </body>
 </html>

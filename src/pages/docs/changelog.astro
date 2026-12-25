@@ -5,57 +5,156 @@ import CodeBlock from '@/components/CodeBlock.astro';
 
 <DocsLayout
   title="更新日志"
-  description="Animate UI 2.0.0：从复制组件，改为替换原语。"
+  description="Animate UI 2.5.2：Motion 15、Vue 2.4.7、Carousel、Code Block 与 Bottom Navigation。"
   path="/docs/changelog"
   group="开始"
 >
-  <div class="doc-prose">
-    <h2 id="v2">2.0.0</h2>
+  <div class="doc-prose changelog">
     <p>
-      Animate UI 现在是一个 npm 包。它不再复制 shadcn/ui 组件的动画版本，而是保留你的组件，替换它们所依赖的原语。
+      当前版本：<strong>React 2.5.2</strong> · <strong>Vue 2.4.7</strong> · CLI 2.4.0。以下按时间倒序记录会影响使用方式的变更。
     </p>
+
+    <h2 class="change-version" id="v252" data-toc-label="2.5.2">2.5.2 <span class="change-date">2026-12-21</span></h2>
+    <p class="change-label">修复</p>
+    <ul>
+      <li>开启减少动效时，Motion Grid 在 React 2.5.2 与 Vue 2.4.7 中保持一帧静止画面，而不是继续播放网格位移。</li>
+    </ul>
+
+    <h2 class="change-version" id="v251" data-toc-label="2.5.1">2.5.1 <span class="change-date">2026-12-11</span></h2>
+    <p class="change-label">修复</p>
+    <ul>
+      <li>Base UI Combobox：列表还没出现就关闭时，不再把列表留在页面上。</li>
+    </ul>
+
+    <h2 class="change-version" id="v250" data-toc-label="2.5.0">2.5.0 <span class="change-date">2026-12-11</span></h2>
+    <p class="change-label">依赖与修复</p>
+    <ul>
+      <li><strong>Motion 15</strong>：<code>@animate-ui/react</code> 的 peer 依赖同时接受 <code>motion</code> 14 与 15。</li>
+      <li>图标：Credit Card、Pin、Map Pin、Location 01 与 Gallery 在 Motion 15 下重新绕自身中心旋转与缩放。</li>
+      <li>图标：Activity、Chart Line、Circuit Board、Coffee、Crop、Message Square Text、Party Popper 的描边在进入时不再露出起点碎片。</li>
+      <li>React Select（Radix UI）与 Base UI Combobox：再次打开时，选中项的高亮等列表落位后再出现。</li>
+    </ul>
+
+    <h2 class="change-version" id="v246" data-toc-label="2.4.6">2.4.6 <span class="change-date">2026-11-15</span></h2>
+    <p class="change-label">修复</p>
+    <ul>
+      <li>菜单高亮被带进另一个裁剪容器后立刻离开时，在可见处淡出，不再跳回原位；React 与 Vue 同步修复。</li>
+      <li>读取悬停项背景不再取消其他过渡，侧栏折叠时按钮与 logo 仍能顺滑滑行。</li>
+      <li>React Select 与 Base UI Combobox 的第一次打开也淡入，不再突然弹出；传入的 <code>transition</code> 会替换默认值，包括行的淡入。</li>
+    </ul>
+
+    <h2 class="change-version" id="v245" data-toc-label="2.4.5">2.4.5 <span class="change-date">2026-11-15</span></h2>
+    <ul>
+      <li>Vue Select 与 Combobox 的第一次打开同样淡入；传入的 <code>transition</code> 会替换默认值。</li>
+    </ul>
+
+    <h2 class="change-version" id="v244" data-toc-label="2.4.4">2.4.4 <span class="change-date">2026-11-15</span></h2>
+    <ul>
+      <li>Vue Select：没有改动就关闭列表时，不再闪一帧占位符。</li>
+      <li>Vue Sidebar：快速扫过菜单时，高亮不再后退，而是直接跨过间隙从按钮走到按钮。</li>
+    </ul>
+
+    <h2 class="change-version" id="v243" data-toc-label="2.4.3">2.4.3 <span class="change-date">2026-11-09</span></h2>
+    <ul>
+      <li>Navigation Menu：快速离开再回来时，不会把旧内容叠在新内容上；回到同一项保持原样，换到另一项时旧内容淡出。Base UI 与 Vue 受影响。</li>
+    </ul>
+
+    <h2 class="change-version" id="v242" data-toc-label="2.4.2">2.4.2 <span class="change-date">2026-11-02</span></h2>
+    <ul>
+      <li>关闭的 Dialog 内，百分比宽度、固定高度的 Tabs 列表不再产生 <code>NaN</code> 的 <code>left</code> 警告。</li>
+    </ul>
+
+    <h2 class="change-version" id="v241" data-toc-label="2.4.1">2.4.1 <span class="change-date">2026-10-27</span></h2>
+    <ul>
+      <li>Carousel 的类型重新来自你的 <code>embla-carousel</code>；<code>embla-carousel</code> 现在是可选 peer 依赖。</li>
+    </ul>
+
+    <h2 class="change-version" id="v240" data-toc-label="2.4.0">2.4.0 <span class="change-date">2026-10-27</span></h2>
+    <p class="change-label">组件</p>
     <ul>
       <li>
-        <strong><code>@animate-ui/react</code></strong>：Radix UI、Base UI 与 React Aria 的带动效原语，API
-        与对应库完全一致，额外提供 <code>transition</code> / <code>exitTransition</code>。
+        <strong>Carousel</strong>：React 与 Vue 都可直接替换 <code>embla-carousel-react</code> / <code>embla-carousel-vue</code>。通过
+        <code>opts</code> 的 <code>scale</code> 与 <code>visible</code> 控制离中心幻灯片的缩放、后层等待与可见数量；
+        附带 <code>CarouselDots</code> 与 <code>CarouselCounter</code>。
       </li>
       <li>
-        <strong><code>@animate-ui/cli</code></strong>：<code>animate-ui animate &lt;component&gt;</code>
-        替换已安装 shadcn/ui 组件的 primitive import，并删除 Motion 取代的 CSS 动画，适配各种底座与风格；<code>animate-ui migrate</code>
-        把 v1 项目迁到 v2，能自动改的 import 先改，v1 独有的部分列为手动步骤，最后才询问是否删除不再被引用的 v1 文件。
+        <strong>Code Block</strong>：改为 shadcn/ui 与 shadcn-vue 自己的代码块，由 <code>animate-ui animate code-block</code>
+        原地重写。支持标题、行号、换行、diff、高亮行、尺寸与 destructive 变体，以及逐字打出与跟随最后一行滚动。
       </li>
-      <li>新增 React Aria 支持；Radix Dialog 之上提供 Vaul 的直接替代品；不再支持 Headless UI。</li>
       <li>
-        <strong><code>AnimateUIProvider</code></strong>：一个 <code>tempo</code> 调快或调慢全部动画；
-        <code>checkAnimation</code> 选择画勾或弹勾，单选中的勾会从一项滑到另一项；<code>reducedMotion</code> 决定减少动效如何应用。
+        <strong>Bottom Navigation</strong>：<code>scrollBehavior="minimize"</code> 时收成图标，标签折叠，附件同步缩小；
+        <code>show="active"</code> 只保留选中项的文字。
       </li>
-      <li>图标：Lucide 动画图标，新增 133 个，通过 shadcn 安装；核心来自 <code>@animate-ui/react/icons</code>，新增 <code>speed</code> 属性。</li>
-      <li>统一的动效规则：弹簧与短 ease-out 补间、退场快于入场、只动 transform 与 opacity、动画可打断、键盘操作不等动画、默认尊重减少动效。</li>
-      <li>
-        新组件：Combobox、Context Menu、Drawer、Menubar、Navigation Menu、Pagination、Questionnaire、Select、Slider、Toast（凡是有这些组件的库都提供），以及
-        Input OTP、Scroll Fade、Sliding Text、Swapping Text；Sidebar 也支持 Base UI 与 React Aria。
-      </li>
-      <li>Hugeicons：Lucide 之外的第二套动画图标库。</li>
-      <li>
-        AI：Animate UI skill（<code>bunx skills add imskyleen/animate-ui</code>）教 Claude Code、Cursor 或 Codex
-        用 Animate UI 的方式给任意组件加动效；<code>animate-ui audit</code> 列出项目里的动画与各自的开销，供 skill 审查；每个 registry
-        文件都可以通过 shadcn MCP server 添加。
-      </li>
-      <li>背景：新增 Topography 与 Glyph。动画背景在离屏与隐藏标签页时暂停，减少动效时显示静止帧，内容始终在上层并可点击。</li>
-      <li>Registry：背景、图标与带样式的按钮（Liquid、Flip、GitHub Stars、Theme Toggler）都是通过 shadcn CLI 加入项目的文件，可以随意改样式；Code Block 还提供现成的 block。</li>
-      <li>Motion 14：<code>motion</code> 14 成为 peer 依赖。</li>
-      <li>新文档：每个原语一页，每个库一个标签。</li>
+      <li><code>useCodeWriting</code> 可以从 <code>primitives/code-block</code> 引入，把任意代码逐行打出。</li>
     </ul>
-    <p>v1 文档仍然保留在 <a href="https://v1.animate-ui.com">v1.animate-ui.com</a>。</p>
+
+    <h2 class="change-version" id="v230" data-toc-label="2.3.0">2.3.0 <span class="change-date">2026-10-25</span></h2>
+    <ul>
+      <li>新增 Bottom Navigation：高亮滑向选中项，页面下滚时可按 <code>scrollBehavior</code> 收起、滑出或保持。</li>
+      <li>Vue 动画图标放在按钮或链接里时不再抢焦点；单独使用时也会在进入视口时播放。</li>
+    </ul>
+
+    <h2 class="change-version" id="v220" data-toc-label="2.2.0">2.2.0 <span class="change-date">2026-10-23</span></h2>
+    <p class="change-label">Vue</p>
+    <ul>
+      <li>
+        <strong>@animate-ui/vue</strong>：为 Reka UI 的原语接入 Motion for Vue，覆盖 Accordion、Dialog、Sheet、
+        Dropdown Menu、Tabs、Select、Sidebar、Toast、Drawer、Questionnaire 等 27 个原语。
+      </li>
+      <li>API、slots、emits、data 属性与无障碍行为保持 Reka UI 的写法；详见<a href="/docs/vue">Vue / Reka UI</a>。</li>
+    </ul>
+
+    <h2 class="change-version" id="v200" data-toc-label="2.0.0">2.0.0 <span class="change-date">2026-10-18</span></h2>
+    <p>
+      Animate UI 从“复制组件”改为“替换原语”：不再交出另一套 shadcn/ui 组件，而是保留你的组件，替换它们依赖的 primitive。
+    </p>
+    <ul>
+      <li><strong>@animate-ui/react</strong>：Radix UI、Base UI 与 React Aria 的带动效原语，API 与对应库一致。</li>
+      <li><strong>@animate-ui/cli</strong>：<code>animate</code> 替换已安装组件的 import 与 CSS 动画；<code>migrate</code> 从 v1 迁移；<code>audit</code> 只读列出项目里的动画与开销。</li>
+      <li><strong>AnimateUIProvider</strong>：<code>tempo</code> 统一节奏，<code>checkAnimation</code> 选择画勾或弹勾，<code>reducedMotion</code> 决定减少动效策略。</li>
+      <li>React Aria 支持、Hugeicons 动画图标、背景、Skill 与 MCP registry。</li>
+    </ul>
 
     <h2 id="migration">从 v1 升级</h2>
     <p>先预览，再执行：</p>
     <CodeBlock
-      code={`bunx @animate-ui/cli@latest migrate all --dry-run
-bunx @animate-ui/cli@latest migrate all`}
+      code={`bunx @animate-ui/cli@latest migrate all --dry-run\nbunx @animate-ui/cli@latest migrate all`}
       lang="bash"
       label="终端"
     />
     <p>完整的迁移步骤与需要人工处理的项，见 <a href="/docs/cli">CLI</a>。</p>
   </div>
 </DocsLayout>
+
+<style>
+  .doc-prose h2.change-version {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+
+  .doc-prose h2.change-version::before {
+    content: none;
+  }
+
+  .change-date {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+  }
+
+  .change-label {
+    margin-top: 0.8rem !important;
+    font-family: var(--font-mono);
+    font-size: 0.625rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent) !important;
+  }
+</style>
