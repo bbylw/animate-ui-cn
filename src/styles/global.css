@@ -12,7 +12,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-paper: #efeee8;
   --color-ink: #111311;
-  --color-signal: #2233e6;
+  --color-signal: #8f3324;
 }
 
 :root {
@@ -27,10 +27,10 @@
   --muted: #686a63;
   --muted-light: #8f9188;
   --muted-invert: #a3a69d;
-  --signal: #2233e6;
-  --signal-bright: #4050ff;
-  --signal-soft: #dfe2ff;
-  --signal-ink: #11142e;
+  --signal: #8f3324;
+  --signal-bright: #d96a4d;
+  --signal-soft: #f0d8cf;
+  --signal-ink: #2a100c;
   --line: rgb(17 19 17 / 0.15);
   --line-strong: rgb(17 19 17 / 0.34);
   --line-invert: rgb(247 246 241 / 0.16);
@@ -57,7 +57,7 @@
   --color-soot: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--signal);
-  --color-accent-deep: #1726c4;
+  --color-accent-deep: #6f2519;
   --color-on-accent: #ffffff;
 }
 
@@ -633,7 +633,7 @@ ol {
   height: 6px;
   border-radius: 50%;
   background: var(--signal);
-  box-shadow: 0 0 0 3px rgb(34 51 230 / 0.12);
+  box-shadow: 0 0 0 3px rgb(143 51 36 / 0.14);
 }
 
 .hero-eyebrow .sep {
@@ -769,7 +769,7 @@ ol {
   background: var(--ink);
   color: var(--paper);
   border: 1px solid var(--ink);
-  box-shadow: 16px 16px 0 rgb(34 51 230 / 0.1);
+  box-shadow: 16px 16px 0 rgb(143 51 36 / 0.10);
 }
 
 .console-top {
@@ -1272,12 +1272,12 @@ ol {
 }
 
 .diff-line.is-add {
-  background: rgb(34 51 230 / 0.13);
+  background: rgb(143 51 36 / 0.16);
   color: #f1f2ea;
   box-shadow: inset 2px 0 0 var(--signal-bright);
 }
 
-.diff-line .tok-key { color: #c9caff; }
+.diff-line .tok-key { color: #f2bfa9; }
 .diff-line .tok-str { color: #a9d7b4; }
 .diff-line .tok-dim { color: #777b72; }
 
@@ -1636,7 +1636,7 @@ ol {
 .terminal .dim { color: #777b72; }
 .terminal .ok { color: #a9d7b4; }
 .terminal .del { color: #8e9188; }
-.terminal .add { color: #c9caff; }
+.terminal .add { color: #f2bfa9; }
 
 .stage-meta {
   display: flex;
@@ -2003,7 +2003,7 @@ ol {
   background: var(--paper-bright);
   color: var(--ink);
   border: 1px solid var(--paper-bright);
-  box-shadow: 16px 16px 0 rgb(34 51 230 / 0.4);
+  box-shadow: 16px 16px 0 rgb(143 51 36 / 0.22);
 }
 
 .install-head {
@@ -3572,7 +3572,7 @@ ol {
   }
 
   .console {
-    box-shadow: 9px 9px 0 rgb(34 51 230 / 0.11);
+    box-shadow: 9px 9px 0 rgb(143 51 36 / 0.10);
   }
 
   .console-number {
@@ -3727,7 +3727,7 @@ ol {
   }
 
   .install-panel {
-    box-shadow: 9px 9px 0 rgb(34 51 230 / 0.38);
+    box-shadow: 9px 9px 0 rgb(143 51 36 / 0.22);
   }
 
   .footer-top {
@@ -3992,7 +3992,7 @@ ol {
   width: min(78vw, 900px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(34 51 230 / 0.34) 0%, rgb(34 51 230 / 0.12) 36%, transparent 68%);
+  background: radial-gradient(circle, rgb(217 106 77 / 0.24) 0%, rgb(143 51 36 / 0.14) 36%, transparent 68%);
   filter: blur(24px);
   pointer-events: none;
 }
@@ -4167,7 +4167,7 @@ ol {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(64 80 255 / 0.3) 0%, rgb(64 80 255 / 0.09) 42%, transparent 70%);
+  background: radial-gradient(circle, rgb(217 106 77 / 0.26) 0%, rgb(217 106 77 / 0.08) 42%, transparent 70%);
   filter: blur(18px);
   pointer-events: none;
 }
@@ -4194,7 +4194,7 @@ ol {
   fill: none;
   stroke: rgb(247 246 241 / 0.22);
   stroke-width: 6;
-  filter: drop-shadow(0 0 34px rgb(64 80 255 / 0.2));
+  filter: drop-shadow(0 0 34px rgb(217 106 77 / 0.16));
   pointer-events: none;
 }
 
@@ -5110,7 +5110,7 @@ ol {
 
 .wall-switch-note > span.is-live {
   background: var(--signal);
-  box-shadow: 0 0 0 3px rgb(34 51 230 / 0.12);
+  box-shadow: 0 0 0 3px rgb(143 51 36 / 0.14);
 }
 
 .wall-accordion .ui-acc-trigger {
