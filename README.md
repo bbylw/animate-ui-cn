@@ -4,7 +4,7 @@
     基于 Motion 构建、可即插即用的动画原语，支持 Radix UI、Base UI 与 React Aria。只需替换 import，你的 shadcn/ui 组件保持不变。
 </p>
 
-<a href="https://github.com/imskyleen/animate-ui/stargazers"><img alt="GitHub 仓库星标" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fanimate-ui.com%2Fapi%2Fgithub-stars&style=for-the-badge"></a>
+<a href="https://github.com/imskyleen/animate-ui/stargazers"><img alt="GitHub 星标" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fanimate-ui.com%2Fapi%2Fgithub-stars&style=for-the-badge"></a>
 <a href="https://twitter.com/animate_ui"><img alt="Twitter 关注" src="https://img.shields.io/twitter/follow/animate_ui?style=for-the-badge&logo=x"></a>
 <a href="https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md"><img alt="许可证" src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-yellow.svg?style=for-the-badge"></a>
 

@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import MotionConsole from '@/components/MotionConsole';
+import HeroStage from '@/components/HeroStage';
+import PrimitiveWall from '@/components/PrimitiveWall';
 import InstallSequence from '@/components/InstallSequence';
 import InstallPanel from '@/components/InstallPanel';
 import { counts } from '@/data/docs';
@@ -71,50 +72,101 @@ const ticker = [
   'REDUCED MOTION',
 ];
 const iconCount = icons.lucide.length + icons.hugeicons.length;
+
+const railNames = [
+  'Accordion',
+  'Alert Dialog',
+  'Avatar',
+  'Bottom Navigation',
+  'Breadcrumb',
+  'Button',
+  'Carousel',
+  'Checkbox',
+  'Collapsible',
+  'Combobox',
+  'Command',
+  'Context Menu',
+  'Dialog',
+  'Drawer',
+  'Dropdown Menu',
+  'Field',
+  'Form',
+  'Hover Card',
+  'Input',
+  'Label',
+  'Menu',
+  'Menubar',
+  'Navigation Menu',
+  'Page Transition',
+  'Pagination',
+  'Popover',
+  'Progress',
+  'Radio Group',
+  'Scroll Area',
+  'Select',
+  'Sheet',
+  'Sidebar',
+  'Skeleton',
+  'Slider',
+  'Sonner',
+  'Switch',
+  'Table',
+  'Tabs',
+  'Textarea',
+  'Toast',
+  'Toggle',
+  'Toolbar',
+  'Tooltip',
+  'Tree',
+];
 ---
 
-<Layout title="Animate UI 中文文档" variant="home">
-  <section class="home-hero">
-    <div class="shell hero-shell">
-      <div class="hero-intro">
-        <p class="hero-eyebrow">
-          <span class="live-dot" aria-hidden="true" />
+<Layout title="Animate UI — Motion primitives" variant="home">
+  <section class="hero-cinema" id="top" data-hero>
+    <div class="hero-cinema-grid" aria-hidden="true"></div>
+    <div class="hero-cinema-glow" aria-hidden="true"></div>
+
+    <div class="shell cinema-shell">
+      <div class="cinema-copy">
+        <p class="cinema-eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
           <span>Animate UI / v2.5.2</span>
           <span class="sep">·</span>
           <span>Motion primitives</span>
         </p>
 
-        <h1 class="hero-display">
-          <span>让原语，</span>
-          <span class="display-serif">先动起来<span class="display-dot">。</span></span>
+        <h1 class="cinema-title">
+          <span class="cinema-line">每一个原语，</span>
+          <span class="cinema-line cinema-serif">都活着<span class="cinema-dot">.</span></span>
         </h1>
 
-        <p class="hero-lede">
-          Animate UI 把 Radix UI、Base UI、React Aria 与 Reka UI 的底层原语换成带动效的版本。
+        <p class="cinema-lede">
+          不是另一套组件库。Animate UI 把 Radix UI、Base UI、React Aria 与 Reka UI 的底层原语换成带动效的版本，
           你的 shadcn/ui 组件不用重写——<strong>结构、样式、API，一行都不改。</strong>
         </p>
 
-        <div class="hero-actions">
+        <div class="cinema-actions">
           <a href="/docs/installation" class="btn-primary press">开始安装</a>
-          <a href="/docs/primitives" class="btn-text">浏览 {counts.primitives} 个原语</a>
+          <a href="/docs/primitives" class="cinema-link">浏览 {counts.primitives} 个原语</a>
         </div>
 
-        <div class="hero-meta" aria-label="项目数据">
+        <div class="cinema-meta" aria-label="项目数据">
           <span><strong>{counts.primitives}</strong> React 原语</span>
           <span><strong>{counts.ownPrimitives}</strong> 自有原语</span>
           <span><strong>{counts.vuePrimitives}</strong> Vue 原语</span>
           <span><strong>{counts.backgrounds}</strong> 背景</span>
+          <span><strong>{iconCount}</strong> 动画图标</span>
         </div>
       </div>
 
-      <div class="hero-console-wrap" data-reveal>
-        <MotionConsole client:load />
+      <div class="cinema-stage-wrap" data-reveal>
+        <HeroStage client:load />
       </div>
     </div>
 
-    <div class="shell hero-footline">
+    <div class="shell cinema-footline">
       <span>真实组件，不是截图 · 键盘可达 · 尊重减少动效</span>
-      <em>Spring, not spectacle.</em>
+      <em>Every primitive, alive.</em>
     </div>
   </section>
 
@@ -133,14 +185,53 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
     </div>
   </div>
 
+  <section class="showcase" id="primitives" aria-labelledby="showcase-title">
+    <div class="shell">
+      <div class="showcase-head" data-reveal>
+        <div class="showcase-title-wrap">
+          <p class="section-kicker">01 / Live primitives</p>
+          <h2 class="showcase-title" id="showcase-title">
+            <span>不是截图。</span>
+            <span class="serif">是正在运行的<span class="showcase-break">它们。</span></span>
+          </h2>
+        </div>
+        <p class="showcase-note">
+          下面的每一个控件都能按、能拖、能切换。先玩，再看它如何换掉一行 import。
+        </p>
+      </div>
+
+      <div data-reveal>
+        <PrimitiveWall client:visible />
+      </div>
+
+      <div class="index-rail" aria-hidden="true">
+        <span class="index-rail-label">128 / INDEX</span>
+        <div class="index-rail-window">
+          <div class="index-rail-track">
+            {[0, 1].map(() => (
+              <div class="index-rail-group">
+                {railNames.map((name) => <span>{name}</span>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-foot">
+        <span><strong>5</strong> 组真实原语 · 全部跑在这个页面上</span>
+        <a href="/docs/primitives">打开完整索引</a>
+      </div>
+    </div>
+  </section>
+
   <section class="thesis" id="thesis" aria-labelledby="thesis-title">
     <div class="shell">
       <div class="thesis-grid">
         <div data-reveal>
-          <p class="section-kicker">01 / Thesis</p>
+          <p class="section-kicker">02 / Thesis</p>
           <h2 class="thesis-title" id="thesis-title">
             <span>组件是你的。</span>
-            <span class="serif">动效，是原语的。</span>
+            <span class="serif">节奏是原语的。</span>
           </h2>
           <p class="thesis-copy">
             Animate UI 动的是组件底下的 primitive，不是组件本身。它不接管你的样式，也不要求换一套组件；
@@ -194,9 +285,9 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
     <div class="shell">
       <div class="catalog-head" data-reveal>
         <div>
-          <p class="section-kicker">02 / Index</p>
+          <p class="section-kicker">03 / Index</p>
           <h2 class="catalog-title" id="catalog-title">
-            四套来源，<br /><span>一套节奏。</span>
+            四套底座，<br /><span>同一种呼吸。</span>
           </h2>
         </div>
         <p class="catalog-note">
@@ -227,7 +318,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
         <span><strong>{counts.vuePrimitives}</strong> 个 Vue 原语</span>
         <span><strong>{counts.backgrounds}</strong> 个背景</span>
         <span><strong>{iconCount}</strong> 个动画图标</span>
-        <span><strong>{counts.pages}</strong> 页中文文档</span>
+        <span><strong>{counts.pages}</strong> 页组件文档</span>
       </div>
     </div>
   </section>
@@ -235,7 +326,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
   <section class="sequence" id="install" aria-labelledby="sequence-title">
     <div class="shell">
       <div class="sequence-intro" data-reveal>
-        <p class="section-kicker">03 / Install</p>
+        <p class="section-kicker">04 / Install</p>
         <h2 id="sequence-title" class="sequence-title">三步，接上。</h2>
       </div>
       <InstallSequence client:visible />
@@ -245,7 +336,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
   <section class="ai-band" id="ai" aria-labelledby="ai-title">
     <div class="shell ai-grid">
       <div data-reveal>
-        <p class="section-kicker">04 / Agent</p>
+        <p class="section-kicker">05 / Agent</p>
         <h2 class="ai-title" id="ai-title">让 AI 也懂这套节奏。</h2>
         <p class="ai-copy">
           安装 Animate UI Skill，Claude Code、Cursor 或 Codex 就会知道何时跑 CLI、怎样换 import，
@@ -277,7 +368,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="shell faq-grid">
       <div class="faq-head" data-reveal>
-        <p class="section-kicker">05 / FAQ</p>
+        <p class="section-kicker">06 / FAQ</p>
         <h2 class="faq-title" id="faq-title">常见问题</h2>
         <p>替换、底座、包体积与迁移。</p>
       </div>
@@ -287,7 +378,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
           <details class="faq-tile" name="faq" open={index === 0}>
             <summary>
               {item.q}
-              <span class="faq-plus" aria-hidden="true" />
+              <span class="faq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">{item.a}</div>
           </details>
@@ -299,7 +390,7 @@ const iconCount = icons.lucide.length + icons.hugeicons.length;
   <section class="cta" id="get-started" aria-labelledby="cta-title">
     <div class="shell cta-grid">
       <div data-reveal>
-        <p class="section-kicker">06 / Start</p>
+        <p class="section-kicker">07 / Start</p>
         <h2 class="cta-title" id="cta-title">
           现在，<br /><span>让它动起来。</span>
         </h2>

@@ -28,7 +28,7 @@ const isOwn = primitive.lib === 'animate-ui';
     <p>
       {isOwn
         ? '自有原语直接来自 @animate-ui/react，不依赖 Radix UI、Base UI 或 React Aria；装上包即可使用。'
-        : `${meta.name} 的原语保持上游 API 不变，安装只需要三步：加包、加组件、把 import 换掉。`}
+        : `${meta.name} 的原语保持对应底层库 API 不变，安装只需要三步：加包、加组件、把 import 换掉。`}
     </p>
     <CodeBlock code={primitive.install.join('\n')} lang="bash" label="终端" />
 

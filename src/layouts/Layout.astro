@@ -12,12 +12,13 @@ interface Props {
 
 const {
   title,
-  description = 'Animate UI 中文文档：把 Radix UI、Base UI、React Aria 与 Reka UI 的底座原语换成带动效的版本，你的 shadcn/ui 组件结构、样式与 API 全部保持不变。',
+  description = 'Animate UI：为 Radix UI、Base UI、React Aria 与 Reka UI 提供带动效的原语。保留你的组件、样式与 API，只换 import。',
   variant = 'docs',
   bodyClass = '',
 } = Astro.props;
 
-const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI 中文文档`;
+const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI`;
+const themeColor = variant === 'home' ? '#0b0c0e' : '#efeee8';
 ---
 
 <!doctype html>
@@ -32,7 +33,7 @@ const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://animate-ui.com/og-image.png" />
-    <meta name="theme-color" content="#efeee8" />
+    <meta name="theme-color" content={themeColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       document.documentElement.classList.add('js-ready');
@@ -46,6 +47,16 @@ const fullTitle = title.includes('Animate UI') ? title : `${title} · Animate UI
     <SiteFooter compact={variant === 'docs'} />
 
     <script>
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const hero = document.querySelector<HTMLElement>('[data-hero]');
+      if (header && hero && header.dataset.variant === 'home' && 'IntersectionObserver' in window) {
+        const headerObserver = new IntersectionObserver(
+          ([entry]) => header.classList.toggle('is-solid', !entry.isIntersecting),
+          { rootMargin: '-68px 0px 0px 0px', threshold: 0 },
+        );
+        headerObserver.observe(hero);
+      }
+
       const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver(
